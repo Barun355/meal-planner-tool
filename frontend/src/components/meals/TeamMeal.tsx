@@ -59,10 +59,16 @@ const TeamMeal = () => {
       const formData = new FormData();
       const clientId = values.clientId;
 
-      if (!clientId) {
-        toast.info("Select client first")
+      if (dietImages?.length === 0 || !dietImages){
+        toast.info("Please select atleast 1 image.", {
+          description: "You can put multiple image for 1 meal plan which contains only the details for 1 plan."
+        })
         return;
       }
+
+      console.log('after lenth')
+      console.log(dietImages)
+
       formData.append("clientId", clientId);
       dietImages?.map((image) => {
         formData.append("diet-images", image);
@@ -87,7 +93,8 @@ const TeamMeal = () => {
         toast.error(res.data.message);
       }
 
-      navigate(`/dashboard/history?clientId=${clientId}`)
+      navigate(`/dashboard/meal-template?template=${res.data.data}`)
+
 
       toast.success(res.data.message);
     } catch (error: any) {

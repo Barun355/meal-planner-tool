@@ -1,12 +1,4 @@
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { useUserStore } from "@/store/user.store";
 import type { ClientTableInterface } from "@/types";
 import {
@@ -21,7 +13,7 @@ import {
   type SortingState,
   type VisibilityState,
 } from "@tanstack/react-table";
-import { ArrowUpDown, MoreHorizontal } from "lucide-react";
+import { ArrowUpDown } from "lucide-react";
 import React, { useState } from "react";
 import GlobalErrorPage from "../global-error";
 import { Input } from "@/components/ui/input";
@@ -68,28 +60,6 @@ import {
 
 export const columns: ColumnDef<ClientTableInterface>[] = [
   {
-    id: "select",
-    header: ({ table }) => (
-      <Checkbox
-        checked={
-          table.getIsAllPageRowsSelected() ||
-          (table.getIsSomePageRowsSelected() && "indeterminate")
-        }
-        onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-        aria-label="Select all"
-      />
-    ),
-    cell: ({ row }) => (
-      <Checkbox
-        checked={row.getIsSelected()}
-        onCheckedChange={(value) => row.toggleSelected(!!value)}
-        aria-label="Select row"
-      />
-    ),
-    enableSorting: false,
-    enableHiding: false,
-  },
-  {
     accessorKey: "userName",
     header: ({ column }) => {
       return (
@@ -102,34 +72,14 @@ export const columns: ColumnDef<ClientTableInterface>[] = [
         </Button>
       );
     },
-    cell: ({ row }) => (
-      <div className="w-fit flex justify-center items-center md:pl-2">
-        {row.getValue("userName")}
-      </div>
-    ),
-  },
-  {
-    id: "actions",
-    enableHiding: false,
     cell: ({ row }) => {
       const original = row.original;
       return (
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="h-8 w-8 p-0">
-              <span className="sr-only">Open menu</span>
-              <MoreHorizontal />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuLabel>Actions</DropdownMenuLabel>
-            <DropdownMenuItem asChild>
-              <Link to={`/dashboard/history?clientId=${original.id}`}>
-                History
-              </Link>
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <div className="w-fit flex justify-center items-center md:pl-2 h-10">
+          <Link to={`/dashboard/history?clientId=${original.id}`} className="h-full w-full flex justify-start items-center">
+            {row.getValue("userName")}
+          </Link>
+        </div>
       );
     },
   },
@@ -170,7 +120,7 @@ const Client = () => {
   const clientList = useUserStore((state) => state.clientList);
   const teamList = useUserStore((state) => state.teamList);
   const currentUser = useUserStore((state) => state.user);
-  const role = currentUser?.publicMetadata.role
+  const role = currentUser?.publicMetadata.role;
 
   const table = useReactTable({
     data: clientList,

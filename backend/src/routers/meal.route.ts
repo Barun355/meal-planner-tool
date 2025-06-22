@@ -10,22 +10,13 @@ router.post("/new", async (req, res) => {
   const dietImages = req.files as Express.Multer.File[];
   const { clientId } = req.body;
 
-  console.log(dietImages, clientId)
+  console.log(dietImages, clientId);
 
   if (!dietImages || dietImages.length === 0) {
     res.status(400).json({
       data: null,
       message: "No files uploaded.",
       error: "Please upload the images to extract the data from.",
-    });
-    return;
-  }
-
-  if (!clientId) {
-    res.status(400).json({
-      data: null,
-      message: "Please select client",
-      error: "Client need to be selected",
     });
     return;
   }
@@ -48,30 +39,42 @@ router.post("/new", async (req, res) => {
         .status(500);
       return;
     }
-    const { userId } = getAuth(req);
-    console.log(typeof response, response)
-    const mealPlan = await prisma.mealPlans.create({
-      data: {
-        createdBy: userId as any,
-        clientId,
-        meals: JSON.stringify(response),
-      },
-    });
 
-    console.log(mealPlan)
+    if (clientId) {
+      const { userId } = getAuth(req);
+      console.log(typeof response, response);
+      const mealPlan = await prisma.mealPlans.create({
+        data: {
+          createdBy: userId as any,
+          clientId,
+          meals: JSON.stringify(response),
+        },
+      });
 
-    if (mealPlan.id) {
-      res
-        .json({
-          data: mealPlan.meals,
-          error: null,
-          message: "Meal router working",
-        })
-        .status(200);
-      return;
+      console.log(mealPlan);
+
+      if (mealPlan.id) {
+        res
+          .json({
+            data: mealPlan.meals,
+            error: null,
+            message: "Meal created successfully",
+          })
+          .status(200);
+        return;
+      }
     }
+
+    res
+      .json({
+        data: JSON.stringify(response),
+        error: null,
+        message: "Meal created successfully",
+      })
+      .status(200);
+    return;
   } catch (error: any) {
-    console.log(error)
+    console.log(error);
     res
       .json({
         data: null,
@@ -84,7 +87,6 @@ router.post("/new", async (req, res) => {
 });
 
 router.post("/history/:clientId", async (req, res) => {
-
   const { clientId } = req.params;
 
   const mealHistory = await prisma.mealPlans.findMany({
@@ -92,17 +94,16 @@ router.post("/history/:clientId", async (req, res) => {
       clientId,
     },
     orderBy: {
-      createdAt: "desc"
-    }
-  })
+      createdAt: "desc",
+    },
+  });
 
   res.json({
     data: mealHistory,
     message: "History retrevied",
-    error: null
-  })
+    error: null,
+  });
   return;
-
-})
+});
 
 export default router;
