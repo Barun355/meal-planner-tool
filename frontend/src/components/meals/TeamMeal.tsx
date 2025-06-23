@@ -93,7 +93,9 @@ const TeamMeal = () => {
         toast.error(res.data.message);
       }
 
-      navigate(`/dashboard/meal-template?template=${res.data.data}`)
+      navigate(`/dashboard/meal-template`, { state: {
+        template: res.data.data
+      }})
 
 
       toast.success(res.data.message);
