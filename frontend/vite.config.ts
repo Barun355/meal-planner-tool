@@ -12,6 +12,6 @@ export default defineConfig({
     },
   },
   server: {
-    allowedHosts: ["7c49-2401-4900-8837-38bd-a17d-8c59-422b-c503.ngrok-free.app"]
+    allowedHosts: ["https://devserver-main--meals-planner-sia-health.netlify.app"]
   }
 });
