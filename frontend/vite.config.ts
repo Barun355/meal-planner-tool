@@ -12,6 +12,6 @@ export default defineConfig({
     },
   },
   server: {
-    allowedHosts: ["https://devserver-main--meals-planner-sia-health.netlify.app"]
+    allowedHosts: ["devserver-main--meals-planner-sia-health.netlify.app"]
   }
 });
