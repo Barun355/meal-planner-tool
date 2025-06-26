@@ -38,12 +38,15 @@ const Template02 = ({
 
     const meals = (item as any)[day];
 
+    
     Object.keys(meals).forEach((meal) => {
+      console.log(meals[meal])
       dietMeal =
         dietMeal +
         `
-                  <div class="bg-[#fae1ce] p-2 min-h-[8rem] w-[18rem]">
-                    <span class="w-full h-full break-all text-center text-balance hyphens-manual flex justify-center items-center">${meals[meal].diet}</span>
+                  <div class="bg-[#fae1ce] p-2 min-h-[8rem] h-[16rem] min-w-[20rem] w-full flex flex-col gap-5 justify-center items-center">
+                    <p class="w-full h-fit break-all text-center text-balance hyphens-manual flex justify-center items-center">${meals[meal].diet}</p>
+                    <p class="w-full h-fit break-all text-center text-balance hyphens-manual flex justify-center items-center text-sm text-red-600">${meals[meal].note}</p>
                   </div>
               `;
     });
@@ -189,29 +192,29 @@ const TimeOfADay = () => {
           className="bg-cover w-full"
         />
       </div>
-      <div className="bg-[#f4b06c] p-4 text-xl text-center h-full w-full">
+      <div className="bg-[#f4b06c] p-4 text-xl text-center h-full min-w-[20rem] w-full">
         <span className="text-black font-bold text-2xl">
           Early Morning
         </span>
       </div>
-      <div className="bg-[#f4b06c] p-4 text-xl text-center h-full w-full">
+      <div className="bg-[#f4b06c] p-4 text-xl text-center h-full min-w-[20rem] w-full">
         <span className="text-black font-bold text-2xl">Breakfast</span>
       </div>
-      <div className="bg-[#f4b06c] p-4 text-xl text-center h-full w-full">
+      <div className="bg-[#f4b06c] p-4 text-xl text-center h-full min-w-[20rem] w-full">
         <span className="text-black font-bold text-2xl">Mid Meal</span>
       </div>
-      <div className="bg-[#f4b06c] p-4 text-xl text-center h-full w-full">
+      <div className="bg-[#f4b06c] p-4 text-xl text-center h-full min-w-[20rem] w-full">
         <span className="text-black font-bold text-2xl">Lunch</span>
       </div>
-      <div className="bg-[#f4b06c] p-4 text-xl text-center h-full w-full">
+      <div className="bg-[#f4b06c] p-4 text-xl text-center h-full min-w-[20rem] w-full">
         <span className="text-black font-bold text-2xl">
           Evening Snacks
         </span>
       </div>
-      <div className="bg-[#f4b06c] p-4 text-xl text-center h-full w-full">
+      <div className="bg-[#f4b06c] p-4 text-xl text-center h-full min-w-[20rem] w-full">
         <span className="text-black font-bold text-2xl">Dinner</span>
       </div>
-      <div className="bg-[#f4b06c] p-4 text-xl text-center h-full w-full">
+      <div className="bg-[#f4b06c] p-4 text-xl text-center h-full min-w-[20rem] w-full">
         <span className="text-black font-bold text-2xl">Post Dinner</span>
       </div>
     </div>
@@ -239,10 +242,10 @@ const Page = ({
   return (
     <div className="w-fit h-fit bg-white p-2" ref={ref}>
       <div
-        className={`gap-3 h-fit ${page === 3 ? "w-[70rem]": "w-[46.5rem]"} flex`}
+        className={`gap-3 h-fit ${page === 3 ? "w-[85rem]": "w-[70rem]"} flex border`}
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(4, 1fr)",
+          gridTemplateColumns: `${page === 3 ? "repeat(4, 1fr)" : "repeat(3, 1fr)"}`,
         }}
         ref={mealContainer}
       >

@@ -89,21 +89,42 @@ router.post("/new", async (req, res) => {
 router.post("/history/:clientId", async (req, res) => {
   const { clientId } = req.params;
 
-  const mealHistory = await prisma.mealPlans.findMany({
-    where: {
-      clientId,
-    },
-    orderBy: {
-      createdAt: "desc",
-    },
-  });
 
-  res.json({
-    data: mealHistory,
-    message: "History retrevied",
-    error: null,
-  });
-  return;
+  if (!clientId) {
+    res.status(400).json({
+      data: null,
+      message: "Client ID is required",
+      error: "Please provide a valid client ID.",
+    });
+    return;
+  }
+
+  try {
+    const mealHistory = await prisma.mealPlans.findMany({
+      where: {
+        clientId,
+      },
+      orderBy: {
+        createdAt: "desc",
+      },
+    });
+
+    console.log(mealHistory)
+  
+    res.json({
+      data: mealHistory,
+      message: "History retrieved",
+      error: null,
+    });
+    return;
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({
+      data: null,
+      message: "Server error",
+      error: error instanceof Error ? error.message : "Server error",
+    });
+  }
 });
 
 export default router;
