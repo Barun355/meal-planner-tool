@@ -1,6 +1,6 @@
 // import { GalleryVerticalEnd } from "lucide-react"
 import LoginImage from "@/assets/login.jpg";
-import SIALogo from "@/assets/sia-health-logo.avif";
+import SIALogo from "@/assets/sia-health-logo.png";
 
 import { LoginForm } from "@/components/login-form"
 

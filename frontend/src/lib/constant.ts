@@ -11,3 +11,5 @@ export const Role = {
     TEAM: "team",
     ADMIN: "admin"
 }
+
+export const templateList = [{label: "Template 01", key: "Template01"}, {label: "Template 02", key: "Template02"}];

@@ -38,13 +38,20 @@ router.get("/", authorize(["admin", "team"]), async (req, res) => {
         .status(404);
     }
 
-    const mapClient = clients.map((client) => ({
-      id: client.id,
-      userName: `${client.user.firstName.toLowerCase()}_${
-        client.user.lastName
-      }`,
-      coachId: client.coachId,
-    }));
+    const mapClient = clients.map((client) => {
+      const userName =
+        client.user.lastName !== ""
+          ? (client.user.firstName.toLowerCase() as any).replaceAll(" ", "") +
+            "_" +
+            (client.user.lastName.toLowerCase() as any).replaceAll(" ", "")
+          : (client.user.firstName.toLowerCase() as any).replaceAll(" ", "");
+
+      return {
+        userName,
+        id: client.id,
+        coachId: client.coachId,
+      };
+    });
 
     res
       .json({
@@ -70,7 +77,7 @@ router.get("/", authorize(["admin", "team"]), async (req, res) => {
   return;
 });
 
-router.post("/", authorize(["team"]), async (req, res) => {
+router.post("/", authorize(["team", "admin"]), async (req, res) => {
   const { firstName, lastName, email, contactNumber, coachId } = req.body;
 
   if (!firstName && !lastName && !email && !contactNumber && !coachId) {
@@ -118,11 +125,18 @@ router.post("/", authorize(["team"]), async (req, res) => {
       String(contactNumber)
     );
 
+    const username =
+      lastName !== ""
+        ? firstName.toLowerCase().replaceAll(" ", "") +
+          "_" +
+          lastName.toLowerCase().replaceAll(" ", "")
+        : firstName.toLowerCase().replaceAll(" ", "");
+
     const clerkUser = await clerkClient.users.createUser({
-      firstName: firstName[0].toUpperCase() + firstName.slice(1, firstName.length).toLowerCase(),
-      lastName: lastName[0].toUpperCase() + lastName.slice(1, lastName.length).toLowerCase(),
-      username: firstName.toLowerCase().replaceAll(' ', '') + "_" + lastName.toLowerCase().replaceAll(' ', ''),
-      password: firstName[0].toUpperCase() + firstName.slice(1, firstName.length).toLowerCase(),
+      firstName,
+      lastName,
+      username,
+      password: firstName,
       emailAddress: [email],
       skipPasswordChecks: true,
       publicMetadata: {

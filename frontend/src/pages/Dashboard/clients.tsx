@@ -76,7 +76,10 @@ export const columns: ColumnDef<ClientTableInterface>[] = [
       const original = row.original;
       return (
         <div className="w-fit flex justify-center items-center md:pl-2 h-10">
-          <Link to={`/dashboard/history?clientId=${original.id}`} className="h-full w-full flex justify-start items-center">
+          <Link
+            to={`/dashboard/history?clientId=${original.id}`}
+            className="h-full w-full flex justify-start items-center"
+          >
             {row.getValue("userName")}
           </Link>
         </div>
@@ -117,10 +120,8 @@ const Client = () => {
 
   const { getToken } = useAuth();
 
-  const clientList = useUserStore((state) => state.clientList);
+  const { clientList, setClientList } = useUserStore((state) => state);
   const teamList = useUserStore((state) => state.teamList);
-  const currentUser = useUserStore((state) => state.user);
-  const role = currentUser?.publicMetadata.role;
 
   const table = useReactTable({
     data: clientList,
@@ -170,8 +171,14 @@ const Client = () => {
         }
       );
       console.log(res.data);
+      if (res.data.error) {
+        toast.info(res.data.message);
+        return;
+      }
+
       if (res.data?.data?.id) {
         toast.success("Client added.");
+        setClientList({ ...res.data?.data, ...clientList})
       }
     } catch (error) {
       console.log(error);
@@ -193,7 +200,7 @@ const Client = () => {
     <div className="w-full flex flex-col items-start justify-center py-4g gap-2">
       <div className="flex gap-4 justify-between items-center w-full">
         <Input
-          placeholder={`Filter by username`}
+          placeholder={`Search by username`}
           value={table.getColumn("userName")?.getFilterValue() as any}
           onChange={(event) => {
             table.getColumn("userName")?.setFilterValue(event.target.value);
@@ -201,155 +208,151 @@ const Client = () => {
           className="max-w-sm"
         />
 
-        {role === "team" && (
-          <Dialog open={addClientDialog} onOpenChange={setAddClientDialog}>
-            <DialogTrigger asChild>
-              <Button variant="outline">Add Client</Button>
-            </DialogTrigger>
-            <DialogContent className="sm:max-w-[425px]">
-              <Form {...form}>
-                <form onSubmit={form.handleSubmit(handleAddNewClient)}>
-                  <DialogHeader>
-                    <DialogTitle>Add client</DialogTitle>
-                    <DialogDescription>
-                      Add new client. Hit save button to add client.
-                    </DialogDescription>
-                  </DialogHeader>
-                  <div className="grid gap-4">
-                    <div className="grid gap-3">
-                      <FormField
-                        control={form.control}
-                        name="firstName"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>First Name</FormLabel>
-                            <Input
-                              id="firstName"
-                              name="firstName"
-                              type="text"
-                              value={field.value}
-                              onChange={field.onChange}
-                              placeholder="firstName"
-                              required
-                            />
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                    </div>
-                    <div className="grid gap-3">
-                      <FormField
-                        control={form.control}
-                        name="lastName"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Last Name</FormLabel>
-                            <Input
-                              id="lastName"
-                              name="lastName"
-                              type="text"
-                              value={field.value}
-                              onChange={field.onChange}
-                              placeholder="lastName"
-                              required
-                            />
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                    </div>
-                    <div className="grid gap-3">
-                      <FormField
-                        control={form.control}
-                        name="email"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Email</FormLabel>
-                            <Input
-                              id="email"
-                              name="email"
-                              type="email"
-                              value={field.value}
-                              onChange={field.onChange}
-                              placeholder="email"
-                              inputMode="email"
-                              required
-                            />
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                    </div>
-                    <div className="grid gap-3">
-                      <FormField
-                        control={form.control}
-                        name="contactNumber"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Contact Number</FormLabel>
-                            <Input
-                              id="contact"
-                              name="contactNumber"
-                              type="number"
-                              value={field.value}
-                              onChange={field.onChange}
-                              placeholder="contact number"
-                              inputMode="numeric"
-                              required
-                            />
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                    </div>
-                    <div className="grid gap-3">
-                      <FormField
-                        control={form.control}
-                        name="coachId"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Assign Coach</FormLabel>
-                            <Select
-                              onValueChange={field.onChange}
-                              defaultValue={field.value}
-                            >
-                              <FormControl>
-                                <SelectTrigger className="min-w-full">
-                                  <SelectValue placeholder="Select Coach" />
-                                </SelectTrigger>
-                              </FormControl>
-                              <SelectContent>
-                                {teamList &&
-                                  teamList.length > 0 &&
-                                  teamList.map((team) => {
-                                    console.log(team);
-                                    return (
-                                      <SelectItem value={team.id} key={team.id}>
-                                        {team?.firstName}
-                                      </SelectItem>
-                                    );
-                                  })}
-                              </SelectContent>
-                            </Select>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                    </div>
+        <Dialog open={addClientDialog} onOpenChange={setAddClientDialog}>
+          <DialogTrigger asChild>
+            <Button variant="outline">Add Client</Button>
+          </DialogTrigger>
+          <DialogContent className="sm:max-w-[425px]">
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(handleAddNewClient)}>
+                <DialogHeader>
+                  <DialogTitle>Add client</DialogTitle>
+                  <DialogDescription>
+                    Add new client. Hit save button to add client.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="grid gap-4 mt-4">
+                  <div className="grid gap-3">
+                    <FormField
+                      control={form.control}
+                      name="firstName"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>First Name</FormLabel>
+                          <Input
+                            id="firstName"
+                            name="firstName"
+                            type="text"
+                            value={field.value}
+                            onChange={field.onChange}
+                            placeholder="firstName"
+                            required
+                          />
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
                   </div>
-                  <DialogFooter className="mt-4">
-                    <DialogClose asChild>
-                      <Button variant="outline">Cancel</Button>
-                    </DialogClose>
-                    <Button type="submit" loading={isLoadingAddClient}>
-                      Save Client
-                    </Button>
-                  </DialogFooter>
-                </form>
-              </Form>
-            </DialogContent>
-          </Dialog>
-        )}
+                  <div className="grid gap-3">
+                    <FormField
+                      control={form.control}
+                      name="email"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Email</FormLabel>
+                          <Input
+                            id="email"
+                            name="email"
+                            type="email"
+                            value={field.value}
+                            onChange={field.onChange}
+                            placeholder="email"
+                            inputMode="email"
+                            required
+                          />
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                  <div className="grid gap-3">
+                    <FormField
+                      control={form.control}
+                      name="coachId"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Assign Coach</FormLabel>
+                          <Select
+                            onValueChange={field.onChange}
+                            defaultValue={field.value}
+                          >
+                            <FormControl>
+                              <SelectTrigger className="min-w-full">
+                                <SelectValue placeholder="Select Coach" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              {teamList &&
+                                teamList.length > 0 &&
+                                teamList.map((team) => {
+                                  console.log(team);
+                                  return (
+                                    <SelectItem value={team.id} key={team.id}>
+                                      {team?.firstName}
+                                    </SelectItem>
+                                  );
+                                })}
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                  <div className="grid gap-3">
+                    <FormField
+                      control={form.control}
+                      name="lastName"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Last Name (Optional)</FormLabel>
+                          <Input
+                            id="lastName"
+                            name="lastName"
+                            type="text"
+                            value={field.value}
+                            onChange={field.onChange}
+                            placeholder="lastName"
+                          />
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                  <div className="grid gap-3">
+                    <FormField
+                      control={form.control}
+                      name="contactNumber"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Contact Number (Optional)</FormLabel>
+                          <Input
+                            id="contact"
+                            name="contactNumber"
+                            type="number"
+                            value={field.value}
+                            onChange={field.onChange}
+                            placeholder="contact number"
+                            inputMode="numeric"
+                          />
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                </div>
+                <DialogFooter className="mt-4">
+                  <DialogClose asChild>
+                    <Button variant="outline">Cancel</Button>
+                  </DialogClose>
+                  <Button type="submit" loading={isLoadingAddClient}>
+                    Save Client
+                  </Button>
+                </DialogFooter>
+              </form>
+            </Form>
+          </DialogContent>
+        </Dialog>
       </div>
       <div className="rounded-md border w-full">
         <Table>

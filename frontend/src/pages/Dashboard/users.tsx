@@ -1,5 +1,4 @@
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { useUserStore } from "@/store/user.store";
 import type { UserInterface } from "@/types";
 import {
@@ -60,28 +59,6 @@ import {
 
 export const columns: ColumnDef<UserInterface>[] = [
   {
-    id: "select",
-    header: ({ table }) => (
-      <Checkbox
-        checked={
-          table.getIsAllPageRowsSelected() ||
-          (table.getIsSomePageRowsSelected() && "indeterminate")
-        }
-        onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
-        aria-label="Select all"
-      />
-    ),
-    cell: ({ row }) => (
-      <Checkbox
-        checked={row.getIsSelected()}
-        onCheckedChange={(value) => row.toggleSelected(!!value)}
-        aria-label="Select row"
-      />
-    ),
-    enableSorting: false,
-    enableHiding: false,
-  },
-  {
     accessorKey: "firstName",
     header: ({ column }) => {
       return (
@@ -95,7 +72,7 @@ export const columns: ColumnDef<UserInterface>[] = [
       );
     },
     cell: ({ row }) => (
-      <div className="w-fit flex justify-center items-center md:pl-2">
+      <div className="w-fit flex justify-center items-center pl-3">
         {row.getValue("firstName")}
       </div>
     ),
@@ -114,7 +91,7 @@ export const columns: ColumnDef<UserInterface>[] = [
       );
     },
     cell: ({ row }) => (
-      <div className="w-fit flex justify-center items-center md:pl-2">
+      <div className="w-fit flex justify-center items-center pl-3">
         {row.getValue("lastName")}
       </div>
     ),
@@ -133,7 +110,7 @@ export const columns: ColumnDef<UserInterface>[] = [
       );
     },
     cell: ({ row }) => (
-      <div className="w-fit flex justify-center items-center md:pl-2">
+      <div className="w-fit flex justify-center items-center pl-3">
         {row.getValue("email")}
       </div>
     ),
@@ -152,7 +129,7 @@ export const columns: ColumnDef<UserInterface>[] = [
       );
     },
     cell: ({ row }) => (
-      <div className="w-fit flex justify-center items-center md:pl-2">
+      <div className="w-fit flex justify-center items-center pl-3">
         {row.getValue("contactNumber")}
       </div>
     ),
@@ -171,7 +148,7 @@ export const columns: ColumnDef<UserInterface>[] = [
       );
     },
     cell: ({ row }) => (
-      <div className="w-fit flex justify-center items-center md:pl-2">
+      <div className="w-fit flex justify-center items-center pl-3">
         {row.getValue("role")}
       </div>
     ),
@@ -282,10 +259,10 @@ const User = () => {
     <div className="w-full flex flex-col items-start justify-center py-4g gap-2">
       <div className="flex gap-4 justify-between items-center w-full">
         <Input
-          placeholder={`Filter by firstName`}
-          value={table.getColumn("firstName")?.getFilterValue() as any}
+          placeholder={`Search by email`}
+          value={table.getColumn("email")?.getFilterValue() as any}
           onChange={(event) => {
-            table.getColumn("firstName")?.setFilterValue(event.target.value);
+            table.getColumn("email")?.setFilterValue(event.target.value);
           }}
           className="max-w-sm"
         />
@@ -303,7 +280,7 @@ const User = () => {
                     Add new user. Hit save button to add user.
                   </DialogDescription>
                 </DialogHeader>
-                <div className="grid gap-4">
+                <div className="grid gap-4 mt-4">
                   <div className="grid gap-3">
                     <FormField
                       control={form.control}
@@ -318,27 +295,6 @@ const User = () => {
                             value={field.value}
                             onChange={field.onChange}
                             placeholder="firstName"
-                            required
-                          />
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-                  <div className="grid gap-3">
-                    <FormField
-                      control={form.control}
-                      name="lastName"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Last Name</FormLabel>
-                          <Input
-                            id="lastName"
-                            name="lastName"
-                            type="text"
-                            value={field.value}
-                            onChange={field.onChange}
-                            placeholder="lastName"
                             required
                           />
                           <FormMessage />
@@ -371,10 +327,31 @@ const User = () => {
                   <div className="grid gap-3">
                     <FormField
                       control={form.control}
+                      name="lastName"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Last Name (Optional)</FormLabel>
+                          <Input
+                            id="lastName"
+                            name="lastName"
+                            type="text"
+                            value={field.value}
+                            onChange={field.onChange}
+                            placeholder="lastName"
+                            required
+                          />
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                  <div className="grid gap-3">
+                    <FormField
+                      control={form.control}
                       name="contactNumber"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Contact Number</FormLabel>
+                          <FormLabel>Contact Number (Optional)</FormLabel>
                           <Input
                             id="contact"
                             name="contactNumber"
@@ -383,7 +360,6 @@ const User = () => {
                             onChange={field.onChange}
                             placeholder="contact number"
                             inputMode="numeric"
-                            required
                           />
                           <FormMessage />
                         </FormItem>

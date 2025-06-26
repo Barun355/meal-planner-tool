@@ -109,7 +109,7 @@ const ClientHistory = () => {
           {clientHistory &&
             clientHistory.length > 0 &&
             clientHistory?.map((history) => (
-              <div className="w-full h-fit border rounded-md py-6 px-3 bg-sidebar text-sidebar-foreground flex justify-between">
+              <div className="w-full h-fit border rounded-md py-6 px-3 bg-sidebar text-sidebar-foreground flex justify-between" key={history.clientId}>
                 <div className="flex flex-col gap-0 justify-center items-start">
                   <div className="flex gap-2">
                     <Label>Created By:</Label>
