@@ -8,7 +8,7 @@ import { clerkMiddleware } from "@clerk/express";
 import { authorize } from "./middleware/auth.middleware";
 
 const PORT = process.env.PORT || 8080;
-const CORS = process.env.CORS || "http://192.168.1.6:5173"
+const CORS = process.env.CORS || "http://localhost:5173"
 const app = express();
 
 const storage = multer.diskStorage({
