@@ -165,7 +165,7 @@ const Template02 = ({
   }));
 
   return (
-    <div className="h-full w-full bg-white pt-20 px-2 gap-4">
+    <div className="h-full w-full pt-20 px-2 gap-4">
       {currentPage === 1 && (
         <Page ref={templateRef} page={1} meals={getMeals(["1", "2"])} />
       )}
@@ -237,9 +237,9 @@ const Page = ({
     node.appendChild(fag);
   }, []);
   return (
-    <div className="w-fit h-fit" ref={ref}>
+    <div className="w-fit h-fit bg-white p-2" ref={ref}>
       <div
-        className={`gap-3 h-[60rem] ${page === 3 ? "w-[70rem]": "w-[50rem]"}`}
+        className={`gap-3 h-fit ${page === 3 ? "w-[70rem]": "w-[46.5rem]"} flex`}
         style={{
           display: "grid",
           gridTemplateColumns: "repeat(4, 1fr)",
