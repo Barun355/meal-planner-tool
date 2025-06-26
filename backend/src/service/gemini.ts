@@ -1,6 +1,5 @@
 import { GoogleGenAI, createUserContent } from "@google/genai";
 import fs from "fs";
-import { DietPlan } from "../types";
 
 type ConfigType = {
   imagePath: string;

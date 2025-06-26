@@ -30,8 +30,8 @@ const Template02 = ({
 
   function dailyMealTemplate(day: string) {
     const dayHeading = `
-              <div class="bg-[#f4b06c] py-4 px-6">
-                <span class="text-black font-bold">${weekMap[day]}</span>
+              <div class="bg-[#f4b06c] py-10 px-6 rounded-sm">
+                <span class="text-black text-3xl font-bold">${weekMap[day]}</span>
               </div>
           `;
     var dietMeal = ``;
@@ -44,9 +44,9 @@ const Template02 = ({
       dietMeal =
         dietMeal +
         `
-                  <div class="bg-[#fae1ce] p-2 min-h-[8rem] h-[16rem] min-w-[20rem] w-full flex flex-col gap-5 justify-center items-center">
-                    <p class="w-full h-fit break-all text-center text-balance hyphens-manual flex justify-center items-center">${meals[meal].diet}</p>
-                    <p class="w-full h-fit break-all text-center text-balance hyphens-manual flex justify-center items-center text-sm text-red-600">${meals[meal].note}</p>
+                  <div class="bg-[#fae1ce] p-2 min-h-[8rem] h-[16rem] min-w-[20rem] w-full flex flex-col gap-2 justify-center items-center rounded-sm">
+                    <p class="w-full h-fit text-center px-4 text-balance break-word wrap-anywhere hyphens-auto flex justify-center items-center">${meals[meal].diet}</p>
+                    <p class="w-full h-fit text-center px-4 text-balance break-word wrap-anywhere hyphens-auto flex justify-center items-center text-sm text-red-600">${meals[meal].note}</p>
                   </div>
               `;
     });
@@ -184,38 +184,38 @@ const Template02 = ({
 
 const TimeOfADay = () => {
   return (
-    <div className="*:flex *:justify-center *:items-center gap-4 *:font-semibold justify-center items-center grid grid-rows-[3.5rem_1fr_1fr_1fr_1fr_1fr_1fr_1fr] grid-cols-[1fr] h-full w-full">
-      <div className="py-4 px-6 h-14 overflow-none w-full flex justify-center items-center bg-[#fae1ce]">
+    <div className="*:flex *:justify-center *:items-center gap-4 *:font-semibold justify-center items-center grid grid-rows-[7.2rem_1fr_1fr_1fr_1fr_1fr_1fr_1fr] grid-cols-[1fr] h-full w-full">
+      <div className="py-10 px-6 h-full overflow-none w-full flex justify-center items-center bg-[#fae1ce] rounded-sm">
         <img
           src="/sia-health-logo.png"
           alt="SIA Health Logo"
-          className="bg-cover w-full"
+          className="bg-cover"
         />
       </div>
-      <div className="bg-[#f4b06c] p-4 text-xl text-center h-full min-w-[20rem] w-full">
-        <span className="text-black font-bold text-2xl">
+      <div className="bg-[#f4b06c] p-4 text-center rounded-sm h-full min-w-[20rem] w-full">
+        <span className="text-black font-bold text-3xl">
           Early Morning
         </span>
       </div>
-      <div className="bg-[#f4b06c] p-4 text-xl text-center h-full min-w-[20rem] w-full">
-        <span className="text-black font-bold text-2xl">Breakfast</span>
+      <div className="bg-[#f4b06c] p-4 text-center rounded-sm h-full min-w-[20rem] w-full">
+        <span className="text-black font-bold text-3xl">Breakfast</span>
       </div>
-      <div className="bg-[#f4b06c] p-4 text-xl text-center h-full min-w-[20rem] w-full">
-        <span className="text-black font-bold text-2xl">Mid Meal</span>
+      <div className="bg-[#f4b06c] p-4 text-center rounded-sm h-full min-w-[20rem] w-full">
+        <span className="text-black font-bold text-3xl">Mid Meal</span>
       </div>
-      <div className="bg-[#f4b06c] p-4 text-xl text-center h-full min-w-[20rem] w-full">
-        <span className="text-black font-bold text-2xl">Lunch</span>
+      <div className="bg-[#f4b06c] p-4 text-center rounded-sm h-full min-w-[20rem] w-full">
+        <span className="text-black font-bold text-3xl">Lunch</span>
       </div>
-      <div className="bg-[#f4b06c] p-4 text-xl text-center h-full min-w-[20rem] w-full">
-        <span className="text-black font-bold text-2xl">
+      <div className="bg-[#f4b06c] p-4 text-center rounded-sm h-full min-w-[20rem] w-full">
+        <span className="text-black font-bold text-3xl">
           Evening Snacks
         </span>
       </div>
-      <div className="bg-[#f4b06c] p-4 text-xl text-center h-full min-w-[20rem] w-full">
-        <span className="text-black font-bold text-2xl">Dinner</span>
+      <div className="bg-[#f4b06c] p-4 text-center rounded-sm h-full min-w-[20rem] w-full">
+        <span className="text-black font-bold text-3xl">Dinner</span>
       </div>
-      <div className="bg-[#f4b06c] p-4 text-xl text-center h-full min-w-[20rem] w-full">
-        <span className="text-black font-bold text-2xl">Post Dinner</span>
+      <div className="bg-[#f4b06c] p-4 text-center rounded-sm h-full min-w-[20rem] w-full">
+        <span className="text-black font-bold text-3xl">Post Dinner</span>
       </div>
     </div>
   );
@@ -242,7 +242,7 @@ const Page = ({
   return (
     <div className="w-fit h-fit bg-white p-2" ref={ref}>
       <div
-        className={`gap-3 h-fit ${page === 3 ? "w-[85rem]": "w-[70rem]"} flex border`}
+        className={`gap-3 h-fit w-[85rem] flex`}
         style={{
           display: "grid",
           gridTemplateColumns: `${page === 3 ? "repeat(4, 1fr)" : "repeat(3, 1fr)"}`,
