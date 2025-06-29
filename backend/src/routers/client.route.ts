@@ -41,10 +41,10 @@ router.get("/", authorize(["admin", "team"]), async (req, res) => {
     const mapClient = clients.map((client) => {
       const userName =
         client.user.lastName !== ""
-          ? (client.user.firstName.toLowerCase() as any).replaceAll(" ", "") +
+          ? (client.user.firstName.toLowerCase() as any) +
             "_" +
-            (client.user.lastName.toLowerCase() as any).replaceAll(" ", "")
-          : (client.user.firstName.toLowerCase() as any).replaceAll(" ", "");
+            (client.user.lastName.toLowerCase() as any)
+          : (client.user.firstName.toLowerCase() as any);
 
       return {
         userName,
@@ -127,16 +127,16 @@ router.post("/", authorize(["team", "admin"]), async (req, res) => {
 
     const username =
       lastName !== ""
-        ? firstName.toLowerCase().replaceAll(" ", "") +
+        ? firstName.toLowerCase() +
           "_" +
-          lastName.toLowerCase().replaceAll(" ", "")
-        : firstName.toLowerCase().replaceAll(" ", "");
+          lastName.toLowerCase()
+        : firstName.toLowerCase();
 
     const clerkUser = await clerkClient.users.createUser({
       firstName,
       lastName,
       username,
-      password: firstName,
+      password: `${firstName.toLowerCase()}@${email.toLowerCase().split("@")[0]}`,
       emailAddress: [email],
       skipPasswordChecks: true,
       publicMetadata: {

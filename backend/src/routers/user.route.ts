@@ -76,12 +76,18 @@ router.post("", async (req, res) => {
         .status(401);
       return;
     }
+    const username =
+      lastName !== ""
+        ? firstName.toLowerCase() +
+          "_" +
+          lastName.toLowerCase()
+        : firstName.toLowerCase() + role === "team" ? "_team" : "_user";
 
     const clerkUser = await clerkClient.users.createUser({
-      firstName: firstName[0].toUpperCase() + firstName.slice(1, firstName.length).toLowerCase(),
-      lastName: lastName[0].toUpperCase() + lastName.slice(1, lastName.length).toLowerCase(),
-      username: firstName.toLowerCase().replaceAll(' ', '') + "_" + lastName.toLowerCase().replaceAll(' ', ''),
-      password: firstName[0].toUpperCase() + firstName.slice(1, firstName.length).toLowerCase(),
+      firstName,
+      lastName,
+      username,
+      password: `${firstName.toLowerCase()}@${email.toLowerCase().split('@')[0]}`,
       emailAddress: [email],
       skipPasswordChecks: true,
       publicMetadata: {
