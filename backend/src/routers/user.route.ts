@@ -78,16 +78,25 @@ router.post("", async (req, res) => {
     }
     const username =
       lastName !== ""
-        ? firstName.toLowerCase() +
-          "_" +
-          lastName.toLowerCase()
-        : firstName.toLowerCase() + role === "team" ? "_team" : "_user";
-
+        ? `${firstName.toLowerCase()}_${lastName.toLowerCase()}`
+        : `${firstName.toLowerCase()}_team`;
+    console.log(
+      "username:",
+      username,
+      firstName,
+      lastName,
+      email,
+      contactNumber,
+      role,
+      firstName.toLowerCase()
+    );
     const clerkUser = await clerkClient.users.createUser({
       firstName,
       lastName,
       username,
-      password: `${firstName.toLowerCase()}@${email.toLowerCase().split('@')[0]}`,
+      password: `${firstName.toLowerCase()}@${
+        email.toLowerCase().split("@")[0]
+      }`,
       emailAddress: [email],
       skipPasswordChecks: true,
       publicMetadata: {
@@ -130,97 +139,105 @@ router.post("", async (req, res) => {
 });
 
 router.post("/assign", async (req, res) => {
-
   const { teamId, clientId } = req.body;
 
   if (!clientId && !teamId) {
-    res.json({
-      data: null,
-      message: "Client Id and Team Id are required",
-      error: "Client Id and Team Id are required"
-    }).status(403)
-    return
+    res
+      .json({
+        data: null,
+        message: "Client Id and Team Id are required",
+        error: "Client Id and Team Id are required",
+      })
+      .status(403);
+    return;
   }
 
   try {
     const existingTeam = await prisma.users.findFirst({
       where: {
-        id: teamId
+        id: teamId,
       },
       select: {
         id: true,
-        role: true
-      }
-    })
-  
+        role: true,
+      },
+    });
+
     if (!existingTeam?.id) {
-      res.json({
-        data: null,
-        message: "Team Member not found",
-        error: "Team Member not found"
-      }).status(403)
-      return
+      res
+        .json({
+          data: null,
+          message: "Team Member not found",
+          error: "Team Member not found",
+        })
+        .status(403);
+      return;
     }
-    
+
     if (existingTeam.role !== "TEAM") {
-      res.json({
-        data: null,
-        message: "User is not the team member",
-        error: "User is not the team member"
-      }).status(403)
-      return
+      res
+        .json({
+          data: null,
+          message: "User is not the team member",
+          error: "User is not the team member",
+        })
+        .status(403);
+      return;
     }
-  
+
     const existingClient = await prisma.clients.findFirst({
       where: {
-        id: teamId
+        id: teamId,
       },
       select: {
-        id: true
-      }
-    })
-  
+        id: true,
+      },
+    });
+
     if (!existingClient?.id) {
-      res.json({
-        data: null,
-        message: "Client not found",
-        error: "Client not found"
-      }).status(403)
-      return
+      res
+        .json({
+          data: null,
+          message: "Client not found",
+          error: "Client not found",
+        })
+        .status(403);
+      return;
     }
-  
+
     const assignedClient = await prisma.clients.update({
       where: {
-        id: clientId
+        id: clientId,
       },
       data: {
-        coachId: teamId
-      }
-    })
-  
+        coachId: teamId,
+      },
+    });
+
     if (!assignedClient.coachId) {
-      res.json({
-        data: null,
-        message: "Client not assigned to team member",
-        error: "Client not assigned to team member"
-      }).status(403)
-      return
+      res
+        .json({
+          data: null,
+          message: "Client not assigned to team member",
+          error: "Client not assigned to team member",
+        })
+        .status(403);
+      return;
     }
-  
+
     res.json({
       data: assignedClient,
       message: "Client is assigned to Coach",
-      error: null
-    })
-    return
+      error: null,
+    });
+    return;
   } catch (error) {
     res.json({
       data: null,
       message: "Server error",
-      error: error instanceof Error ? error.message: "Server error"
-    })
+      error: error instanceof Error ? error.message : "Server error",
+    });
   }
-  
-})
+});
 
 export default router;

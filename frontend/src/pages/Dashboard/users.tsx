@@ -234,7 +234,24 @@ const User = () => {
       );
       console.log(res.data);
       if (res.data?.data?.id) {
-        toast.success("User added.");
+        toast.success("User added.", {
+          description: `The user password is ${values.firstName.toLowerCase()}@${values.email.toLowerCase().split("@")[0]}`,
+          duration: 10000,
+          closeButton: true,
+          action: (
+            <Button
+              variant="link"
+              onClick={() => {
+                navigator.clipboard.writeText(
+                  `${values.firstName.toLowerCase()}@${values.email.toLowerCase().split("@")[0]}`
+                );
+                toast.success("Password copied to clipboard.");
+              }}
+            >
+              Copy Password
+            </Button>
+          )
+        });
         setUserList([...userList, res.data.data]);
       }
     } catch (error) {
@@ -338,7 +355,6 @@ const User = () => {
                             value={field.value}
                             onChange={field.onChange}
                             placeholder="lastName"
-                            required
                           />
                           <FormMessage />
                         </FormItem>
@@ -376,6 +392,7 @@ const User = () => {
                           <Select
                             onValueChange={field.onChange}
                             defaultValue={field.value}
+                            required
                           >
                             <FormControl>
                               <SelectTrigger className="min-w-full">
