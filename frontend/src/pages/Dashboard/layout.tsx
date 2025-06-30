@@ -26,12 +26,12 @@ const DashboardLayout = () => {
 
   const navigate = useNavigate();
 
-  useEffect(() => {
-    if (!user) {
-      toast.info("Please signin first!");
-      navigate("/login");
-    }
+  if (!user) {
+    toast.info("Please signin first!");
+    navigate("/login");
+  }
 
+  useEffect(() => {
     if (user) {
       setUser(user);
     }
@@ -102,7 +102,7 @@ const DashboardLayout = () => {
           }
 
           if (usersList.data.data) {
-            console.log("API Call: ", usersList.data.data);
+            console.log('API Call: ', usersList.data.data)
             setUserList(usersList.data.data);
           }
         }
