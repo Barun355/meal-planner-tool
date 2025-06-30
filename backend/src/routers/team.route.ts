@@ -28,6 +28,12 @@ router.get("", async (req, res) => {
         .status(200);
       return;
     }
+    res.json({
+      data: null,
+      message: "No team members found",
+      error: "No team members found",
+    })
+    return;
   } catch (error) {
     res.json({
       data: null,

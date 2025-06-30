@@ -104,27 +104,44 @@ router.post("", async (req, res) => {
       },
     });
     console.log("User route POST: ", clerkUser);
-    if (clerkUser.id) {
-      const newUser = await prisma.users.create({
-        data: {
-          id: clerkUser.id,
-          firstName: clerkUser?.firstName!,
-          lastName: clerkUser?.lastName!,
-          email: clerkUser?.emailAddresses[0].emailAddress,
-          contactNumber: contactNumber,
-          createdAt: new Date(clerkUser.createdAt),
-          role: role === "team" ? "TEAM" : "ADMIN",
-        },
+    if (!clerkUser.id) {
+      res.json({
+        data: null,
+        message: "User not created",
+        error: "Clerk Error: User not created",
       });
-      console.log("User route POST: ", newUser);
+    }
+    const newUser = await prisma.users.create({
+      data: {
+        id: clerkUser.id,
+        firstName: clerkUser?.firstName!,
+        lastName: clerkUser?.lastName!,
+        email: clerkUser?.emailAddresses[0].emailAddress,
+        contactNumber: contactNumber,
+        createdAt: new Date(clerkUser.createdAt),
+        role: role === "team" ? "TEAM" : "ADMIN",
+      },
+    });
+    console.log("User route POST: ", newUser);
+    if (!newUser.id) {
       res
         .json({
-          data: newUser,
-          messag: "Client created",
-          error: null,
+          data: null,
+          message: "User not created",
+          error: "Server Error: User not created",
         })
-        .status(200);
+        .status(500);
+      return;
     }
+
+    res
+      .json({
+        data: newUser,
+        messag: "Client created",
+        error: null,
+      })
+      .status(200);
+    return;
   } catch (error) {
     console.log(error);
     res

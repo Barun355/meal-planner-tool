@@ -53,6 +53,17 @@ router.get("/", authorize(["admin", "team"]), async (req, res) => {
       };
     });
 
+    if (mapClient.length === 0) {
+      res
+        .json({
+          data: null,
+          message: "No clients found",
+          error: "No clients found",
+        })
+        .status(404);
+      return;
+    }
+
     res
       .json({
         data:
@@ -127,55 +138,86 @@ router.post("/", authorize(["team", "admin"]), async (req, res) => {
 
     const username =
       lastName !== ""
-        ? firstName.toLowerCase() +
-          "_" +
-          lastName.toLowerCase()
+        ? firstName.toLowerCase() + "_" + lastName.toLowerCase()
         : firstName.toLowerCase();
 
     const clerkUser = await clerkClient.users.createUser({
       firstName,
       lastName,
       username,
-      password: `${firstName.toLowerCase()}@${email.toLowerCase().split("@")[0]}`,
+      password: `${firstName.toLowerCase()}@${
+        email.toLowerCase().split("@")[0]
+      }`,
       emailAddress: [email],
       skipPasswordChecks: true,
       publicMetadata: {
         role: Role.CLIENT.toLowerCase(),
       },
     });
+
     console.log("Client route POST: ", clerkUser);
-    if (clerkUser.id) {
-      const newUser = await prisma.users.create({
-        data: {
-          id: clerkUser.id,
-          firstName: clerkUser?.firstName!,
-          lastName: clerkUser?.lastName!,
-          email: clerkUser?.emailAddresses[0].emailAddress,
-          contactNumber: contactNumber,
-          createdAt: new Date(clerkUser.createdAt),
-          role: "CLIENT",
-        },
-      });
-      console.log("Client route POST: ", newUser);
-      if (newUser.id) {
-        const newClient = await prisma.clients.create({
-          data: {
-            userId: clerkUser.id,
-            coachId,
-          },
-        });
-        console.log("Client route POST: ", newClient);
-        if (newClient.id) {
-          res
-            .json({
-              data: newClient,
-              messag: "Client created",
-              error: null,
-            })
-            .status(200);
-        }
-      }
+    if (!clerkUser.id) {
+      res
+        .json({
+          data: null,
+          message: "Client not created. Server error",
+          error: "Client not created. Server error",
+        })
+        .status(500);
+      return;
     }
+
+    const newUser = await prisma.users.create({
+      data: {
+        id: clerkUser.id,
+        firstName: clerkUser?.firstName!,
+        lastName: clerkUser?.lastName!,
+        email: clerkUser?.emailAddresses[0].emailAddress,
+        contactNumber: contactNumber,
+        createdAt: new Date(clerkUser.createdAt),
+        role: "CLIENT",
+      },
+    });
+
+    console.log("Client route POST: ", newUser);
+
+    if (!newUser.id) {
+      res
+        .json({
+          data: null,
+          message: "Client not created. Server error",
+          error: "Client not created. Server error",
+        })
+        .status(500);
+      return;
+    }
+
+    const newClient = await prisma.clients.create({
+      data: {
+        userId: clerkUser.id,
+        coachId,
+      },
+    });
+
+    console.log("Client route POST: ", newClient);
+
+    if (!newClient.id) {
+      res.json({
+        data: null,
+        message: "Client not created. Server error",
+        error: "Client not created. Server error",
+      });
+      return;
+    }
+
+    res
+      .json({
+        data: newClient,
+        messag: "Client created",
+        error: null,
+      })
+      .status(200);
+      return
   } catch (error) {
     console.log(error);
     res
