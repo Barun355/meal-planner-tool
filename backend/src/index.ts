@@ -6,6 +6,7 @@ import cors from "cors";
 import multer from "multer";
 import { clerkMiddleware } from "@clerk/express";
 import { authorize } from "./middleware/auth.middleware";
+import fs from "fs";
 
 const PORT = process.env.PORT || 8080;
 const CORS = process.env.CORS || "http://localhost:5173"
@@ -13,7 +14,13 @@ const app = express();
 
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
-    cb(null, "./uploads");
+    fs.mkdir("./uploads", { recursive: true }, (err) => {
+      if (err) {
+        console.error("Error creating uploads directory:", err);
+        return cb(err, './uploads');
+      }
+      cb(null, "./uploads");
+    });
   },
   filename: function (req, file, cb) {
     cb(null, Date.now() + "-" + file.originalname);
