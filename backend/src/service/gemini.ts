@@ -159,7 +159,6 @@ const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
 
 export const getDetailsFromImage = async (config: ConfigType[]) => {
-
   const imagesData: ImageDataType[] = [];
 
   config.map((data) => {
@@ -174,7 +173,13 @@ export const getDetailsFromImage = async (config: ConfigType[]) => {
         responseSchema: dietPlanSchema,
       },
       contents: createUserContent([
-        "Extract the Diet plan from the provided images. There is a possibility that you get multiple images, where some data is in the 1st, some data is in 2nd and soo on. You need to figure out the diet plan for a week from the multiple images. If the image doesn't contain any weekly diet related infomation then throw an error with a message 'diet not found'.",
+        `Extract the Diet plan from the provided images. There is a possibility that you get multiple images, where some data is in the 1st, some data is in 2nd and soo on. You need to figure out the diet plan for a week from the multiple images. If the image doesn't contain any weekly diet related infomation then throw an error with a message 'diet not found'.
+        You should not do the following:
+        - Do not make any spelling mistakes.
+        - Do not add any additional information to the diet plan.
+        - Do not change the format of the diet plan.
+        - Do not change the structure of the diet plan.
+        `,
         ...imagesData,
       ]),
     });
@@ -187,9 +192,7 @@ export const getDetailsFromImage = async (config: ConfigType[]) => {
 
     return JSON.parse(dietPlan);
   } catch (error) {
-
     console.log("GEMINI Error: ", error);
-
   } finally {
     config.map((data) => {
       fs.unlink(data.imagePath, (err) => {

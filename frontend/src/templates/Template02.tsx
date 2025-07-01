@@ -45,8 +45,8 @@ const Template02 = ({
         dietMeal +
         `
                   <div class="bg-[#fae1ce] p-2 min-h-[8rem] h-[16rem] min-w-[20rem] w-full flex flex-col gap-2 justify-center items-center rounded-sm">
-                    <p class="w-full h-fit text-center px-4 text-balance break-word wrap-anywhere hyphens-auto flex justify-center items-center">${meals[meal].diet}</p>
-                    <p class="w-full h-fit text-center px-4 text-balance break-word wrap-anywhere hyphens-auto flex justify-center items-center text-sm text-red-600">${meals[meal].note}</p>
+                    <p class="w-full h-fit text-center px-4 text-balance break-word wrap-anywhere hyphens-auto flex justify-center items-center text-lg">${meals[meal].diet}</p>
+                    <p class="w-full h-fit text-center px-4 text-balance break-word wrap-anywhere hyphens-auto flex justify-center items-center text-base text-red-600">${meals[meal].note}</p>
                   </div>
               `;
     });
@@ -195,29 +195,29 @@ const TimeOfADay = () => {
         />
       </div>
       <div className="bg-[#f4b06c] p-4 text-center rounded-sm h-full min-w-[20rem] w-full">
-        <span className="text-black font-bold text-3xl">
+        <span className="text-black font-bold text-4xl">
           Early Morning
         </span>
       </div>
       <div className="bg-[#f4b06c] p-4 text-center rounded-sm h-full min-w-[20rem] w-full">
-        <span className="text-black font-bold text-3xl">Breakfast</span>
+        <span className="text-black font-bold text-4xl">Breakfast</span>
       </div>
       <div className="bg-[#f4b06c] p-4 text-center rounded-sm h-full min-w-[20rem] w-full">
-        <span className="text-black font-bold text-3xl">Mid Meal</span>
+        <span className="text-black font-bold text-4xl">Mid Meal</span>
       </div>
       <div className="bg-[#f4b06c] p-4 text-center rounded-sm h-full min-w-[20rem] w-full">
-        <span className="text-black font-bold text-3xl">Lunch</span>
+        <span className="text-black font-bold text-4xl">Lunch</span>
       </div>
       <div className="bg-[#f4b06c] p-4 text-center rounded-sm h-full min-w-[20rem] w-full">
-        <span className="text-black font-bold text-3xl">
+        <span className="text-black font-bold text-4xl">
           Evening Snacks
         </span>
       </div>
       <div className="bg-[#f4b06c] p-4 text-center rounded-sm h-full min-w-[20rem] w-full">
-        <span className="text-black font-bold text-3xl">Dinner</span>
+        <span className="text-black font-bold text-4xl">Dinner</span>
       </div>
       <div className="bg-[#f4b06c] p-4 text-center rounded-sm h-full min-w-[20rem] w-full">
-        <span className="text-black font-bold text-3xl">Post Dinner</span>
+        <span className="text-black font-bold text-4xl">Post Dinner</span>
       </div>
     </div>
   );
