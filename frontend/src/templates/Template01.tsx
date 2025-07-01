@@ -92,6 +92,7 @@ const Template01 = ({
         width: el.scrollWidth,
         height: el.scrollHeight,
         quality: 1,
+        pixelRatio: 2,
         type: `image/${filetype}`,
       });
 
@@ -132,6 +133,7 @@ const Template01 = ({
           width: el.scrollWidth,
           height: el.scrollHeight,
           quality: 1,
+          pixelRatio: 2,
         });
         break;
       case "jpeg":
