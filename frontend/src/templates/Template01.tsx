@@ -187,7 +187,7 @@ const Template01 = ({
       >
         <div className="py-4 px-2 h-8 overflow-none w-48 flex justify-center items-center">
           <img
-            src="/sia-health-logo.png"
+            src="/sia-health-logo.svg"
             alt="SIA Health Logo"
             className="rounded-md bg-cover w-full"
           />

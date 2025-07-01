@@ -187,7 +187,7 @@ const TimeOfADay = () => {
     <div className="*:flex *:justify-center *:items-center gap-4 *:font-semibold justify-center items-center grid grid-rows-[7.2rem_1fr_1fr_1fr_1fr_1fr_1fr_1fr] grid-cols-[1fr] h-full w-full">
       <div className="py-10 px-6 h-full overflow-none w-full flex justify-center items-center bg-[#fae1ce] rounded-sm">
         <img
-          src="/sia-health-logo.png"
+          src="/sia-health-logo.svg"
           alt="SIA Health Logo"
           className="bg-cover"
         />
