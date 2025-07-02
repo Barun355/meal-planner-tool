@@ -65,7 +65,7 @@ const ClientHistory = () => {
         }
       } catch (error) {
         console.log(error);
-        toast.error("Server error");
+        toast.error(error instanceof Error ? error.message : "Server error");
       }
     })();
   }, []);

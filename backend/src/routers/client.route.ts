@@ -142,9 +142,9 @@ router.post("/", authorize(["team", "admin"]), async (req, res) => {
         : firstName.toLowerCase();
 
     const clerkUser = await clerkClient.users.createUser({
-      firstName,
-      lastName,
-      username,
+      firstName: firstName.trim(),
+      lastName: lastName.trim(),
+      username: username.trim(),
       password: `${firstName.toLowerCase()}@${
         email.toLowerCase().split("@")[0]
       }`,

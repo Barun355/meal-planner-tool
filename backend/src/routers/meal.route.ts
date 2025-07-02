@@ -119,10 +119,9 @@ router.post("/history/:clientId", async (req, res) => {
         createdAt: "desc",
       },
     });
-    console.log("Meal History 02: ", (mealHistory[0].meals as any)["1"]);
-    // console.log('Meal History 02: ', (mealHistory[1].meals as any)["1"])
+
     if (mealHistory.length === 0) {
-      res.status(404).json({
+      res.status(201).json({
         data: null,
         message: "No meal history found for this client",
         error: "No meal history found",
