@@ -44,6 +44,7 @@ const Template01 = ({
     },
     [item]
   );
+  console.log(item)
 
   function dailyMealTemplate(day: string) {
     const dayHeading = `
@@ -60,14 +61,14 @@ const Template01 = ({
         dietMeal +
         `
                   <div class="bg-white p-2 min-h-[15rem] w-[14rem]">
-                    <span class="w-full h-full break-all text-center text-balance hyphens-manual flex justify-center items-center">${meals[meal].diet}</span>
+                    <span class="w-full h-full break-words text-center text-balance leading-relaxed flex justify-center items-center">${meals[meal].diet}</span>
                   </div>
               `;
     });
 
     return `
           <div
-              class="*:rounded-md *:flex *:justify-center *:items-center gap-4 *:font-semibold justify-center items-center w-fit"
+              class="*:rounded-md *:flex *:justify-center *:items-center gap-1 *:font-semibold justify-center items-center w-fit"
               style="display: grid; grid-template-rows: 3rem, repeat(7, 1.5fr); grid-template-columns: 1fr;"
           >
               ${dayHeading}
@@ -175,7 +176,7 @@ const Template01 = ({
 
   return (
     <div
-      className="bg-[#FAE1CE] gap-6 p-4 overflow-auto w-full h-full"
+      className="bg-[#FAE1CE] gap-1 p-4 overflow-auto w-full h-full"
       id="diet-container"
       ref={dietContainer}
       style={{
@@ -184,14 +185,14 @@ const Template01 = ({
       }}
     >
       <div
-        className="*:rounded-md *:flex *:justify-center *:items-center gap-4 *:font-semibold justify-center items-center grid grid-rows-[3rem_1.5fr_1.5fr_1.5fr_1.5fr_1.5fr_1.5fr_1.5fr] grid-cols-[1fr]"
+        className="*:rounded-md *:flex *:justify-center *:items-center gap-1 *:font-semibold justify-center items-center grid grid-rows-[3rem_1.5fr_1.5fr_1.5fr_1.5fr_1.5fr_1.5fr_1.5fr] grid-cols-[1fr] mt-2"
         id="diet-heading"
       >
-        <div className="py-4 px-2 h-8 overflow-none w-48 flex justify-center items-center">
+        <div className="py-4 px-6 h-14 w-full bg-white mb-2">
           <img
             src="/sia-health-logo.svg"
             alt="SIA Health Logo"
-            className="rounded-md bg-cover w-full"
+            className="rounded-md bg-cover w-40"
           />
         </div>
         <div className="bg-orange-300 p-8 text-xl text-center h-full w-full">

@@ -40,9 +40,10 @@ router.post("/new", async (req, res) => {
       return;
     }
 
+    console.log("Gemini Response: ", response);
+
     if (clientId) {
       const { userId } = getAuth(req);
-      console.log(typeof response, response);
       const mealPlan = await prisma.mealPlans.create({
         data: {
           createdBy: userId as any,
@@ -88,7 +89,7 @@ router.post("/new", async (req, res) => {
 
 router.post("/history/:clientId", async (req, res) => {
   const { clientId } = req.params;
-
+  const { userId } = getAuth(req);
 
   if (!clientId) {
     res.status(400).json({
@@ -99,17 +100,27 @@ router.post("/history/:clientId", async (req, res) => {
     return;
   }
 
+  if (!userId) {
+    res.status(401).json({
+      data: null,
+      message: "Unauthorized",
+      error: "You are not authorized to access this resource.",
+    });
+    return;
+  }
+
   try {
     const mealHistory = await prisma.mealPlans.findMany({
       where: {
         clientId,
+        createdBy: userId,
       },
       orderBy: {
         createdAt: "desc",
       },
     });
-
-    console.log(mealHistory)
+    console.log("Meal History 02: ", (mealHistory[0].meals as any)["1"]);
+    // console.log('Meal History 02: ', (mealHistory[1].meals as any)["1"])
     if (mealHistory.length === 0) {
       res.status(404).json({
         data: null,
@@ -118,7 +129,7 @@ router.post("/history/:clientId", async (req, res) => {
       });
       return;
     }
-  
+
     res.json({
       data: mealHistory,
       message: "History retrieved",

@@ -45,7 +45,7 @@ const Template02 = ({
         dietMeal +
         `
                   <div class="bg-[#fae1ce] p-2 min-h-[8rem] h-[16rem] min-w-[20rem] w-full flex flex-col gap-2 justify-center items-center rounded-sm">
-                    <p class="w-full h-fit text-center px-4 text-balance break-word wrap-anywhere hyphens-auto flex justify-center items-center text-lg">${meals[meal].diet}</p>
+                    <p class="w-full h-fit break-words text-center text-balance leading-relaxed flex justify-center items-center">${meals[meal].diet}</p>
                     <p class="w-full h-fit text-center px-4 text-balance break-word wrap-anywhere hyphens-auto flex justify-center items-center text-base text-red-600">${meals[meal].note}</p>
                   </div>
               `;

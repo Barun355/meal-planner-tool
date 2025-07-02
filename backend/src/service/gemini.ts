@@ -179,6 +179,10 @@ export const getDetailsFromImage = async (config: ConfigType[]) => {
         - Do not add any additional information to the diet plan.
         - Do not change the format of the diet plan.
         - Do not change the structure of the diet plan.
+
+        You should do the following:
+        - Copy word to word from the images.
+        - Check atleast 3-4 time the content of the images for any missing information, words, or any other details before finalizing the diet plan schema object.
         `,
         ...imagesData,
       ]),

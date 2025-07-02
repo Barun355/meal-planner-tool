@@ -56,10 +56,9 @@ const ClientHistory = () => {
           res.data.data?.map((item: any) =>
             data.push({
               ...item,
-              meals: JSON.parse(item.meals),
+              meals: typeof item.meals === "string" ? JSON.parse(item.meals) : item.meals,
             })
           );
-          console.log(data);
           setClientHistory(data);
         } else {
           toast.error(res.data.message);
@@ -71,6 +70,9 @@ const ClientHistory = () => {
     })();
   }, []);
 
+  console.log('Client History: ', clientHistory);
+  console.log('Current MealPlan: ', currentMealPlan);
+
   if (currentMealPlan && clientId)
     return (
       <MealPlanTemplate
@@ -80,6 +82,7 @@ const ClientHistory = () => {
         close
       />
     );
+
   return (
     <div className="h-full w-full flex flex-col gap-4">
       <div className="flex gap-4 justify-between items-center w-full">
@@ -109,7 +112,7 @@ const ClientHistory = () => {
           {clientHistory &&
             clientHistory.length > 0 &&
             clientHistory?.map((history) => (
-              <div className="w-full h-fit border rounded-md py-6 px-3 bg-sidebar text-sidebar-foreground flex justify-between" key={history.clientId}>
+              <div className="w-full h-fit border rounded-md py-6 px-3 bg-sidebar text-sidebar-foreground flex justify-between" key={history.id}>
                 <div className="flex flex-col gap-0 justify-center items-start">
                   <div className="flex gap-2">
                     <Label>Created By:</Label>
