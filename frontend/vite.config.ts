@@ -12,6 +12,6 @@ export default defineConfig({
     },
   },
   server: {
-    allowedHosts: ["devserver-main--meals-planner-sia-health.netlify.app"]
+    allowedHosts: ["balanceyou.in"]
   }
 });

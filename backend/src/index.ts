@@ -13,7 +13,7 @@ const CORS = process.env.CORS || "http://localhost:5173"
 const app = express();
 
 const storage = multer.diskStorage({
-  destination: function (req, file, cb) {
+  destination: function (_, __, cb) {
     fs.mkdir("./uploads", { recursive: true }, (err) => {
       if (err) {
         console.error("Error creating uploads directory:", err);
@@ -22,7 +22,7 @@ const storage = multer.diskStorage({
       cb(null, "./uploads");
     });
   },
-  filename: function (req, file, cb) {
+  filename: function (_, file, cb) {
     cb(null, Date.now() + "-" + file.originalname);
   },
 });
@@ -52,6 +52,7 @@ import mealRoute from "./routers/meal.route";
 import clientRoute from "./routers/client.route";
 import teamRoute from "./routers/team.route";
 import userRoute from "./routers/user.route"
+import featureFlagRoute from "./routers/featureFlag.route"
 
 // routing based on the api endpoints
 app.use(
@@ -81,6 +82,13 @@ app.use(
   authorize(["admin"]),
   userRoute
 );
+
+app.use(
+  "/api/v1/feature-flag",
+  clerkMiddleware(),
+  authorize(["admin", "team"]),
+  featureFlagRoute
+)
 
 // serving ther server on PORT
 app.listen(PORT, () => {

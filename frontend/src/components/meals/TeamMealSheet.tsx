@@ -1,4 +1,3 @@
-import FileImport from "@/components/ui/FileImport";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -23,27 +22,30 @@ import {
 } from "@/components/ui/select";
 import { BACKEND_BASE_ROUTE, ROUTE_MEAL_PLAN } from "@/lib/constant";
 import axios from "axios";
-import { Label } from "@/components/ui/label";
 import { useUserStore } from "@/store/user.store";
 import { useAuth } from "@clerk/clerk-react";
 import { useNavigate } from "react-router-dom";
+import { Input } from "../ui/input";
 
 const newMealPlanSchema = z.object({
   clientId: z.string(),
+  sheetUrl: z.string(),
+  range: z.string(),
 });
 
-const TeamMeal = () => {
-  const [dietImages, setDietImages] = useState<File[] | null>(null);
+const TeamMealSheet = () => {
   const [isLoadingForm, setIsLoadingForm] = useState(false);
-  const clientList = useUserStore(state => state.clientList)
-  const { getToken } = useAuth()
+  const clientList = useUserStore((state) => state.clientList);
+  const { getToken } = useAuth();
 
-  const navigate = useNavigate()
+  const navigate = useNavigate();
 
   const form = useForm<z.infer<typeof newMealPlanSchema>>({
     resolver: zodResolver(newMealPlanSchema),
     defaultValues: {
       clientId: "",
+      sheetUrl: "",
+      range: "Diet!A7:H21",
     },
   });
 
@@ -51,52 +53,39 @@ const TeamMeal = () => {
     values: z.infer<typeof newMealPlanSchema>
   ) => {
     setIsLoadingForm(true);
-    if (dietImages?.length === 0) {
-      toast.info("Select images first.");
-    }
 
     try {
       const formData = new FormData();
       const clientId = values.clientId;
-
-      if (dietImages?.length === 0 || !dietImages){
-        toast.info("Please select atleast 1 image.", {
-          description: "You can put multiple image for 1 meal plan which contains only the details for 1 plan."
-        })
-        return;
-      }
-
-      console.log('after lenth')
-      console.log(dietImages)
+      const sheetId = values.sheetUrl.split("/d/")[1]?.split("/")[0];
 
       formData.append("clientId", clientId);
-      dietImages?.map((image) => {
-        formData.append("diet-images", image);
-      });
-
-      console.log(`${BACKEND_BASE_ROUTE}/${ROUTE_MEAL_PLAN}`);
+      formData.append("sheetId", sheetId);
+      formData.append("range", values.range);
 
       const token = await getToken();
 
       const res: any = await axios.post(
-        `${BACKEND_BASE_ROUTE}/${ROUTE_MEAL_PLAN}/new`,
+        `${BACKEND_BASE_ROUTE}/${ROUTE_MEAL_PLAN}/new-sheet`,
         formData,
         {
           headers: {
-            authorization: `Bearer ${token}`
-          }
+            authorization: `Bearer ${token}`,
+          },
         }
       );
 
-      console.log(res.data);
+      console.log(res.data.data);
       if (res.data.error) {
         toast.error(res.data.message);
+        return;
       }
 
-      navigate(`/dashboard/meal-template`, { state: {
-        template: res.data.data
-      }})
-
+      navigate(`/dashboard/meal-template`, {
+        state: {
+          template: res.data.data,
+        },
+      });
 
       toast.success(res.data.message);
     } catch (error: any) {
@@ -104,27 +93,45 @@ const TeamMeal = () => {
       toast.error(error?.message ? error.message : "Server side error");
     } finally {
       setIsLoadingForm(false);
-      setDietImages(null)
       form.resetField("clientId");
     }
   };
 
   return (
     <div className="w-full h-full bg-orange-50 border rounded-lg p-4 flex flex-col gap-4 justify-center items-center">
-      <div className="flex flex-col gap-2">
-        <Label>Excel Screen Shot.</Label>
-        <FileImport
-          acceptedExtensions={[".jpg", ".jpeg", ".png"]}
-          acceptedTypes={["image/jpeg", "image/png"]}
-          onFileRemove={() => setDietImages(null)}
-          onFileSelect={(files) => setDietImages(files)}
-        />
-      </div>
       <Form {...form}>
         <form
           onSubmit={form.handleSubmit(handleSubmitForm)}
           className="space-y-8 w-[18rem] md:w-[26rem]"
         >
+          <FormField
+            control={form.control}
+            name="sheetUrl"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Sheet URL</FormLabel>
+                <Input value={field.value} onChange={field.onChange} />
+                <FormDescription>Please enter the Sheet URL.</FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="range"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Range</FormLabel>
+                <Input
+                  value={field.value}
+                  defaultValue={form.getValues("range")}
+                  onChange={field.onChange}
+                />
+                <FormDescription>Please enter the Sheet Range.</FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
           <FormField
             control={form.control}
             name="clientId"
@@ -141,11 +148,13 @@ const TeamMeal = () => {
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                    {
-                      clientList && clientList.length > 0 && clientList.map(client => (
-                        <SelectItem value={client.id} key={client.id}>{client.userName}</SelectItem>
-                      ))
-                    }
+                    {clientList &&
+                      clientList.length > 0 &&
+                      clientList.map((client) => (
+                        <SelectItem value={client.id} key={client.id}>
+                          {client.userName}
+                        </SelectItem>
+                      ))}
                   </SelectContent>
                 </Select>
                 <FormDescription>Please select the Client.</FormDescription>
@@ -162,4 +171,4 @@ const TeamMeal = () => {
   );
 };
 
-export default TeamMeal;
+export default TeamMealSheet;

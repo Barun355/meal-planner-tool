@@ -2,6 +2,7 @@ import * as htmlToImage from "html-to-image";
 import { useCallback, useImperativeHandle, type RefObject } from "react";
 import type { DietPlan } from "@/types";
 import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 
 type Days = "1" | "2" | "3" | "4" | "5" | "6" | "7";
 
@@ -38,15 +39,14 @@ const Template02 = ({
 
     const meals = (item as any)[day];
 
-    
     Object.keys(meals).forEach((meal) => {
-      console.log(meals[meal])
+      console.log(meals[meal]);
       dietMeal =
         dietMeal +
         `
-                  <div class="bg-[#fae1ce] p-2 min-h-[8rem] h-[16rem] min-w-[20rem] w-full flex flex-col gap-2 justify-center items-center rounded-sm">
-                    <p class="w-full h-fit break-words text-center text-balance leading-relaxed flex justify-center items-center">${meals[meal].diet}</p>
-                    <p class="w-full h-fit text-center px-4 text-balance break-word wrap-anywhere hyphens-auto flex justify-center items-center text-base text-red-600">${meals[meal].note}</p>
+                  <div class="bg-[#fae1ce] p-2 min-h-[8rem] h-[20rem] flex flex-col gap-2 justify-center items-center rounded-sm py-2">
+                    <p class="w-full h-fit break-words text-center text-balance text-2xl leading-relaxed flex justify-center items-center font-bold">${meals[meal].diet}</p>
+                    <p class="w-full h-fit text-center px-4 text-balance break-word wrap-anywhere hyphens-auto flex justify-center items-center text-lg text-red-600 font-bold">${meals[meal].note}</p>
                   </div>
               `;
     });
@@ -63,42 +63,42 @@ const Template02 = ({
   }
 
   async function copyTemplateAs(filetype: "png" | "jpeg" | "jpg") {
-      if (!filetype) {
-        toast.info(" Filetype is required.");
-        return;
-      }
-  
-      if (!["png", "jpg", "jpeg"].includes(filetype)) {
-        toast.info("Imag type not supported");
-        return;
-      }
-      const el = templateRef.current!;
-      console.log(el)
-      try {
-        const image = await htmlToImage.toBlob(el, {
-          width: el.scrollWidth,
-          height: el.scrollHeight,
-          quality: 1,
-          pixelRatio: 2,
-          type: `image/${filetype}`,
-        });
-  
-        if (!image) {
-          toast.error("Some problem in copying image.");
-          return;
-        }
-        const clipBoardItem = new ClipboardItem({
-          [image.type]: image,
-        });
-        await navigator.clipboard.write([clipBoardItem]);
-        toast.success(`Plan copy as ${filetype}`);
-      } catch (error) {
-        toast.error("Image copy issue.", {
-          description:
-            "There is some problem in copying image. Please try again.",
-        });
-      }
+    if (!filetype) {
+      toast.info(" Filetype is required.");
+      return;
     }
+
+    if (!["png", "jpg", "jpeg"].includes(filetype)) {
+      toast.info("Imag type not supported");
+      return;
+    }
+    const el = templateRef.current!;
+    console.log(el);
+    try {
+      const image = await htmlToImage.toBlob(el, {
+        width: el.scrollWidth,
+        height: el.scrollHeight,
+        quality: 1,
+        pixelRatio: 2,
+        type: `image/${filetype}`,
+      });
+
+      if (!image) {
+        toast.error("Some problem in copying image.");
+        return;
+      }
+      const clipBoardItem = new ClipboardItem({
+        [image.type]: image,
+      });
+      await navigator.clipboard.write([clipBoardItem]);
+      toast.success(`Plan copy as ${filetype}`);
+    } catch (error) {
+      toast.error("Image copy issue.", {
+        description:
+          "There is some problem in copying image. Please try again.",
+      });
+    }
+  }
 
   function getMeals(days: Days[]) {
     if (days.length > 7) return;
@@ -166,7 +166,7 @@ const Template02 = ({
 
   useImperativeHandle(ref, () => ({
     downloadTemplate,
-    copyTemplateAs
+    copyTemplateAs,
   }));
 
   return (
@@ -187,36 +187,32 @@ const Template02 = ({
 const TimeOfADay = () => {
   return (
     <div className="*:flex *:justify-center *:items-center gap-4 *:font-semibold justify-center items-center grid grid-rows-[7.2rem_1fr_1fr_1fr_1fr_1fr_1fr_1fr] grid-cols-[1fr] h-full w-full">
-      <div className="py-10 px-6 h-full overflow-none w-full flex justify-center items-center bg-[#fae1ce] rounded-sm">
+      <div className="py-10 px-6 overflow-none h-full w-[20rem] flex justify-center items-center bg-[#fae1ce] rounded-sm">
         <img
           src="/sia-health-logo.svg"
           alt="SIA Health Logo"
           className="bg-cover"
         />
       </div>
-      <div className="bg-[#f4b06c] p-4 text-center rounded-sm h-full min-w-[20rem] w-full">
-        <span className="text-black font-bold text-4xl">
-          Early Morning
-        </span>
+      <div className="bg-[#f4b06c] p-4 text-center rounded-sm h-full min-w-[14rem] max-w-[20rem]">
+        <span className="text-black font-bold text-4xl">Early Morning</span>
       </div>
-      <div className="bg-[#f4b06c] p-4 text-center rounded-sm h-full min-w-[20rem] w-full">
+      <div className="bg-[#f4b06c] p-4 text-center rounded-sm h-full min-w-[14rem] max-w-[20rem]">
         <span className="text-black font-bold text-4xl">Breakfast</span>
       </div>
-      <div className="bg-[#f4b06c] p-4 text-center rounded-sm h-full min-w-[20rem] w-full">
+      <div className="bg-[#f4b06c] p-4 text-center rounded-sm h-full min-w-[14rem] max-w-[20rem]">
         <span className="text-black font-bold text-4xl">Mid Meal</span>
       </div>
-      <div className="bg-[#f4b06c] p-4 text-center rounded-sm h-full min-w-[20rem] w-full">
+      <div className="bg-[#f4b06c] p-4 text-center rounded-sm h-full min-w-[14rem] max-w-[20rem]">
         <span className="text-black font-bold text-4xl">Lunch</span>
       </div>
-      <div className="bg-[#f4b06c] p-4 text-center rounded-sm h-full min-w-[20rem] w-full">
-        <span className="text-black font-bold text-4xl">
-          Evening Snacks
-        </span>
+      <div className="bg-[#f4b06c] p-4 text-center rounded-sm h-full min-w-[14rem] max-w-[20rem]">
+        <span className="text-black font-bold text-4xl">Evening Snacks</span>
       </div>
-      <div className="bg-[#f4b06c] p-4 text-center rounded-sm h-full min-w-[20rem] w-full">
+      <div className="bg-[#f4b06c] p-4 text-center rounded-sm h-full min-w-[14rem] max-w-[20rem]">
         <span className="text-black font-bold text-4xl">Dinner</span>
       </div>
-      <div className="bg-[#f4b06c] p-4 text-center rounded-sm h-full min-w-[20rem] w-full">
+      <div className="bg-[#f4b06c] p-4 text-center rounded-sm h-full min-w-[14rem] max-w-[20rem]">
         <span className="text-black font-bold text-4xl">Post Dinner</span>
       </div>
     </div>
@@ -226,11 +222,11 @@ const TimeOfADay = () => {
 const Page = ({
   ref,
   meals,
-  page
+  page,
 }: {
   ref: RefObject<HTMLDivElement | null>;
   meals: string | undefined;
-  page: number
+  page: number;
 }) => {
   const mealContainer = useCallback((node: HTMLDivElement) => {
     if (node === null || !meals) {
@@ -244,11 +240,11 @@ const Page = ({
   return (
     <div className="w-fit h-fit bg-white p-2" ref={ref}>
       <div
-        className={`gap-3 h-fit w-[85rem] flex`}
-        style={{
-          display: "grid",
-          gridTemplateColumns: `${page === 3 ? "repeat(4, 1fr)" : "repeat(3, 1fr)"}`,
-        }}
+        className={cn(
+          "gap-3 h-fit w-fit grid",
+          page === 3 && "grid-cols-[20rem_26rem_26rem_26rem]",
+          page < 3 && "grid-cols-[20rem_40rem_40rem]"
+        )}
         ref={mealContainer}
       >
         <TimeOfADay />

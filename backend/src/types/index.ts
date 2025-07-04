@@ -5,11 +5,11 @@ export type MealDetail = {
 
 export type DailyMealPlan = {
   "early-morning": MealDetail;
-  breakfast: MealDetail;
+  "breakfast": MealDetail;
   "mid-meal": MealDetail;
-  lunch: MealDetail;
+  "lunch": MealDetail;
   "evening-snacks": MealDetail;
-  dinner: MealDetail;
+  "dinner": MealDetail;
   "post-dinner": MealDetail;
 };
 
@@ -24,3 +24,4 @@ export type DietPlan = {
 };
 
 export type RoleType = 'admin' | 'client' | 'team'
+export type MealTimeType = "early-morning" | "breakfast" | "mid-meal" | "lunch" | "evening-snacks" | "dinner" | "post-dinner";

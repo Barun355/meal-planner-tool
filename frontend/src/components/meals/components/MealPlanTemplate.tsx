@@ -27,7 +27,7 @@ export default function MealPlanTemplate({
   const templateContainerRef = useRef<HTMLDivElement>(null);
   const [currentTemplate, setCurrentTemplate] = useState<
     "Template 01" | "Template 02"
-  >("Template 01");
+  >("Template 02");
   const [currentPage, setCurrentPage] = useState(1)
   const template01Ref = useRef(null);
   const template02Ref = useRef(null);

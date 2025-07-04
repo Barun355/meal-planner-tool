@@ -3,7 +3,7 @@ import { prisma } from "../db";
 
 const router = Router();
 
-router.get("", async (req, res) => {
+router.get("", async (_, res) => {
   try {
     const team = await prisma.users.findMany({
       where: {

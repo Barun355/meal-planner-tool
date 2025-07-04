@@ -9,8 +9,11 @@ import {
   SidebarMenuItem,
   SidebarRail,
 } from "@/components/ui/sidebar";
-import { GalleryVerticalEnd, HomeIcon, Map, User } from "lucide-react";
+import { Flag, GalleryVerticalEnd, HomeIcon, Map, User } from "lucide-react";
 import { Link } from "react-router-dom";
+import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
+import { useFeatureFlagStore } from "@/store/featureFlag.store";
 // import { useUserStore } from "@/store/user.store";
 
 const navItems = [
@@ -40,8 +43,13 @@ const navItems = [
   },
 ];
 
-export function AppSidebar({ role, ...props }: {role: string} & React.ComponentProps<typeof Sidebar>) {
+export function AppSidebar({
+  role,
+  ...props
+}: { role: string } & React.ComponentProps<typeof Sidebar>) {
   const [activeLink, setActiveLink] = React.useState("/dashboard");
+
+  const { createMealViaSheet, setFeatureFlags } = useFeatureFlagStore();
 
   return (
     <Sidebar {...props}>
@@ -62,7 +70,7 @@ export function AppSidebar({ role, ...props }: {role: string} & React.ComponentP
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
-      <SidebarContent className="mt-16">
+      <SidebarContent className="mt-16 flex flex-col justify-between">
         <SidebarMenu>
           {navItems.map((item) => {
             if (!item.role.includes(role)) {
@@ -73,7 +81,11 @@ export function AppSidebar({ role, ...props }: {role: string} & React.ComponentP
                 key={item.title}
                 onClick={(_) => setActiveLink(item.url)}
               >
-                <SidebarMenuButton asChild isActive={item.url === activeLink} className="py-4 ">
+                <SidebarMenuButton
+                  asChild
+                  isActive={item.url === activeLink}
+                  className="py-4 "
+                >
                   <div className="flex justify-start items-center h-full w-full">
                     {item.icon}
                     <Link to={item.url}>{item.title}</Link>
@@ -82,6 +94,22 @@ export function AppSidebar({ role, ...props }: {role: string} & React.ComponentP
               </SidebarMenuItem>
             );
           })}
+        </SidebarMenu>
+        <SidebarMenu className="mb-3 flex flex-col">
+          <div className="flex items-center gap-3 ml-3">
+            <Flag className="h-5 w-5 font-bold text-orange-600" />
+            <Label htmlFor="createMealFeatureFlag" className="mr-4">Meal with Image</Label>
+            <Checkbox
+              id="createMealFeatureFlag"
+              checked={!createMealViaSheet}
+              onCheckedChange={() =>
+                setFeatureFlags({
+                  flag: "createMealViaSheet",
+                  value: !createMealViaSheet,
+                })
+              }
+            />
+          </div>
         </SidebarMenu>
       </SidebarContent>
       <SidebarRail />

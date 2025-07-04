@@ -11,6 +11,8 @@ import {
   ROUTE_TEAM,
   ROUTE_USER,
 } from "@/lib/constant";
+import { isCreateMealViaEnabled } from "@/lib/featureFlag";
+import { useFeatureFlagStore } from "@/store/featureFlag.store";
 import { useUserStore } from "@/store/user.store";
 import { SignedIn, useAuth, UserButton, useUser } from "@clerk/clerk-react";
 import axios from "axios";
@@ -20,16 +22,20 @@ import { Outlet } from "react-router-dom";
 import { toast } from "sonner";
 
 const DashboardLayout = () => {
-  const { user } = useUser();
+  const { user, isLoaded } = useUser();
   const { setUser, setClientList, setTeamList, setUserList } = useUserStore();
-  const { getToken } = useAuth();
+  const { setFeatureFlags } = useFeatureFlagStore();
 
+  const { getToken } = useAuth();
   const navigate = useNavigate();
 
-  if (!user) {
-    toast.info("Please signin first!");
-    navigate("/login");
-  }
+  // Authentication check
+  useEffect(() => {
+    if (!user && isLoaded) {
+      toast.info("Please signin first!");
+      navigate("/login");
+    }
+  }, [user, isLoaded, navigate]);
 
   useEffect(() => {
     if (user) {
@@ -102,7 +108,7 @@ const DashboardLayout = () => {
           }
 
           if (usersList.data.data) {
-            console.log('API Call: ', usersList.data.data)
+            console.log("API Call: ", usersList.data.data);
             setUserList(usersList.data.data);
           }
         }
@@ -111,6 +117,23 @@ const DashboardLayout = () => {
       }
     })();
   }, [user]);
+
+  // Setting Feature Flags
+  useEffect(() => {
+    (async () => {
+      try {
+        const token = await getToken();
+        const createMealViaSheet = await isCreateMealViaEnabled(token);
+        console.log("MealViaSheet", createMealViaSheet);
+        setFeatureFlags({
+          flag: "createMealViaSheet",
+          value: createMealViaSheet,
+        });
+      } catch (error) {
+        console.error("Error fetching feature flag:", error);
+      }
+    })();
+  }, []);
 
   return (
     <SidebarProvider>
