@@ -44,7 +44,7 @@ const Template02 = ({
       dietMeal =
         dietMeal +
         `
-                  <div class="bg-[#fae1ce] p-2 min-h-[8rem] h-[20rem] flex flex-col gap-2 justify-center items-center rounded-sm py-2">
+                  <div class="bg-[#fae1ce] p-2 min-h-[8rem] h-[20rem] ${Number(day) > 4 ? "w-[26rem]": "w-full"} flex flex-col gap-2 justify-center items-center rounded-sm py-2">
                     <p class="w-full h-fit break-words text-center text-balance text-2xl leading-relaxed flex justify-center items-center font-bold">${meals[meal].diet}</p>
                     <p class="w-full h-fit text-center px-4 text-balance break-word wrap-anywhere hyphens-auto flex justify-center items-center text-lg text-red-600 font-bold">${meals[meal].note}</p>
                   </div>
@@ -54,7 +54,7 @@ const Template02 = ({
     return `
           <div
               class="*:flex *:justify-center *:items-center gap-4 *:font-semibold justify-center items-center w-fit"
-              style="display: grid; grid-template-rows: 3rem, repeat(7, 1fr); grid-template-columns: 1fr;"
+              style="display: grid; grid-template-rows: 7.2rem repeat(7, 1fr); grid-template-columns: 1fr;"
           >
               ${dayHeading}
               ${dietMeal}
