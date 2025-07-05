@@ -44,9 +44,9 @@ const Template02 = ({
       dietMeal =
         dietMeal +
         `
-                  <div class="bg-[#fae1ce] p-2 min-h-[8rem] h-[20rem] ${Number(day) > 4 ? "w-[26rem]": "w-full"} flex flex-col gap-2 justify-center items-center rounded-sm py-2">
+                  <div class="bg-[#fae1ce] py-4 px-2 min-h-[20rem] h-full ${Number(day) > 4 ? "w-[26rem]": "w-full"} flex flex-col gap-2 justify-center items-center rounded-sm py-2">
                     <p class="w-full h-fit break-words text-center text-balance text-2xl leading-relaxed flex justify-center items-center font-bold">${meals[meal].diet}</p>
-                    <p class="w-full h-fit text-center px-4 text-balance break-word wrap-anywhere hyphens-auto flex justify-center items-center text-lg text-red-600 font-bold">${meals[meal].note}</p>
+                    <p class="w-full h-fit text-center px-4 text-balance break-word wrap-anywhere hyphens-auto flex justify-center items-center text-2xl text-red-600 font-bold">${meals[meal].note}</p>
                   </div>
               `;
     });
@@ -187,32 +187,32 @@ const Template02 = ({
 const TimeOfADay = () => {
   return (
     <div className="*:flex *:justify-center *:items-center gap-4 *:font-semibold justify-center items-center grid grid-rows-[7.2rem_1fr_1fr_1fr_1fr_1fr_1fr_1fr] grid-cols-[1fr] h-full w-full">
-      <div className="py-10 px-6 overflow-none h-full w-[20rem] flex justify-center items-center bg-[#fae1ce] rounded-sm">
+      <div className="py-10 px-6 overflow-none h-full w-full flex justify-center items-center bg-[#fae1ce] rounded-sm">
         <img
           src="/sia-health-logo.svg"
           alt="SIA Health Logo"
           className="bg-cover"
         />
       </div>
-      <div className="bg-[#f4b06c] p-4 text-center rounded-sm h-full min-w-[14rem] max-w-[20rem]">
+      <div className="bg-[#f4b06c] p-4 text-center rounded-sm h-full min-w-[14rem] max-w-full">
         <span className="text-black font-bold text-4xl">Early Morning</span>
       </div>
-      <div className="bg-[#f4b06c] p-4 text-center rounded-sm h-full min-w-[14rem] max-w-[20rem]">
+      <div className="bg-[#f4b06c] p-4 text-center rounded-sm h-full min-w-[14rem] max-w-full">
         <span className="text-black font-bold text-4xl">Breakfast</span>
       </div>
-      <div className="bg-[#f4b06c] p-4 text-center rounded-sm h-full min-w-[14rem] max-w-[20rem]">
+      <div className="bg-[#f4b06c] p-4 text-center rounded-sm h-full min-w-[14rem] max-w-full">
         <span className="text-black font-bold text-4xl">Mid Meal</span>
       </div>
-      <div className="bg-[#f4b06c] p-4 text-center rounded-sm h-full min-w-[14rem] max-w-[20rem]">
+      <div className="bg-[#f4b06c] p-4 text-center rounded-sm h-full min-w-[14rem] max-w-full">
         <span className="text-black font-bold text-4xl">Lunch</span>
       </div>
-      <div className="bg-[#f4b06c] p-4 text-center rounded-sm h-full min-w-[14rem] max-w-[20rem]">
+      <div className="bg-[#f4b06c] p-4 text-center rounded-sm h-full min-w-[14rem] max-w-full">
         <span className="text-black font-bold text-4xl">Evening Snacks</span>
       </div>
-      <div className="bg-[#f4b06c] p-4 text-center rounded-sm h-full min-w-[14rem] max-w-[20rem]">
+      <div className="bg-[#f4b06c] p-4 text-center rounded-sm h-full min-w-[14rem] max-w-full">
         <span className="text-black font-bold text-4xl">Dinner</span>
       </div>
-      <div className="bg-[#f4b06c] p-4 text-center rounded-sm h-full min-w-[14rem] max-w-[20rem]">
+      <div className="bg-[#f4b06c] p-4 text-center rounded-sm h-full min-w-[14rem] max-w-full">
         <span className="text-black font-bold text-4xl">Post Dinner</span>
       </div>
     </div>
@@ -242,8 +242,8 @@ const Page = ({
       <div
         className={cn(
           "gap-3 h-fit w-fit grid",
-          page === 3 && "grid-cols-[20rem_26rem_26rem_26rem]",
-          page < 3 && "grid-cols-[20rem_40rem_40rem]"
+          page === 3 && "grid-cols-[22rem_26rem_26rem_26rem]",
+          page < 3 && "grid-cols-[22rem_40rem_40rem]"
         )}
         ref={mealContainer}
       >
