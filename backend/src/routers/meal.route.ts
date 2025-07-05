@@ -1,8 +1,8 @@
 import { Router } from "express";
 import { getDetailsFromImage } from "../service/gemini";
-import { DietPlan } from "../types";
+import { DietPlan, RoleType } from "../types";
 import { prisma } from "../db";
-import { clerkMiddleware, getAuth } from "@clerk/express";
+import { clerkClient, clerkMiddleware, getAuth } from "@clerk/express";
 import { getDetailsFromSheet } from "../service/sheet";
 import { authorize } from "../middleware/auth.middleware";
 
@@ -22,7 +22,7 @@ router.post("/new-sheet", async (req, res) => {
   console.log(meals);
 
   if (clientId) {
-    const {userId} = getAuth(req)
+    const { userId } = getAuth(req);
     const mealPlan = await prisma.mealPlans.create({
       data: {
         createdBy: userId as any,
@@ -55,77 +55,74 @@ router.post("/new-sheet", async (req, res) => {
   return;
 });
 
-router.post(
-  "/new",
-  async (req, res) => {
-    const dietImages = req.files as Express.Multer.File[];
-    const { clientId } = req.body;
+router.post("/new", async (req, res) => {
+  const dietImages = req.files as Express.Multer.File[];
+  const { clientId } = req.body;
 
-    console.log(dietImages, clientId);
+  console.log(dietImages, clientId);
 
-    if (!dietImages || dietImages.length === 0) {
-      throw new Error("No images provided.");
-    }
-
-    const config = dietImages.map((image: any) => ({
-      imagePath: image.path,
-      mimeType: image.mimetype,
-    }));
-
-    try {
-      const response: DietPlan | null = await getDetailsFromImage(config);
-
-      if (!response) {
-        throw new Error("No data found in the images.");
-      }
-
-      console.log("Gemini Response: ", response);
-
-      if (clientId) {
-        const { userId } = getAuth(req);
-        const mealPlan = await prisma.mealPlans.create({
-          data: {
-            createdBy: userId as any,
-            clientId,
-            meals: JSON.stringify(response),
-          },
-        });
-
-        console.log(mealPlan);
-
-        if (mealPlan.id) {
-          res
-            .json({
-              data: mealPlan.meals,
-              error: null,
-              message: "Meal created successfully",
-            })
-            .status(200);
-          return;
-        }
-      }
-
-      res
-        .json({
-          data: JSON.stringify(response),
-          error: null,
-          message: "Meal created successfully",
-        })
-        .status(200);
-      return;
-    } catch (error: any) {
-      console.log(error);
-      res
-        .json({
-          data: null,
-          message: "Server error",
-          error: error instanceof Error ? error.message : "Server error",
-        })
-        .status(500);
-      return;
-    }
+  if (!dietImages || dietImages.length === 0) {
+    throw new Error("No images provided.");
   }
-);
+
+  const config = dietImages.map((image: any) => ({
+    imagePath: image.path,
+    mimeType: image.mimetype,
+  }));
+
+  try {
+    const response: DietPlan | null = await getDetailsFromImage(config);
+
+    if (!response) {
+      throw new Error("No data found in the images.");
+    }
+
+    console.log("Gemini Response: ", response);
+
+    if (clientId) {
+      const { userId } = getAuth(req);
+      const mealPlan = await prisma.mealPlans.create({
+        data: {
+          createdBy: userId as any,
+          clientId,
+          meals: JSON.stringify(response),
+        },
+      });
+
+      console.log(mealPlan);
+
+      if (mealPlan.id) {
+        res
+          .json({
+            data: mealPlan.meals,
+            error: null,
+            message: "Meal created successfully",
+          })
+          .status(200);
+        return;
+      }
+    }
+
+    res
+      .json({
+        data: JSON.stringify(response),
+        error: null,
+        message: "Meal created successfully",
+      })
+      .status(200);
+    return;
+  } catch (error: any) {
+    console.log(error);
+    res
+      .json({
+        data: null,
+        message: "Server error",
+        error: error instanceof Error ? error.message : "Server error",
+      })
+      .status(500);
+    return;
+  }
+});
 
 router.post(
   "/history/:clientId",
@@ -154,17 +151,23 @@ router.post(
     }
 
     try {
+      const { publicMetadata } = await clerkClient.users.getUser(userId);
+      const role = publicMetadata?.role as RoleType;
       const mealHistory = await prisma.mealPlans.findMany({
         where: {
           clientId,
-          createdBy: userId,
         },
         orderBy: {
           createdAt: "desc",
         },
       });
 
-      if (mealHistory.length === 0) {
+      const filterMealHistory =
+        role === "admin"
+          ? mealHistory
+          : mealHistory.map((meal) => meal.createdBy === userId);
+
+      if (filterMealHistory.length === 0) {
         res.status(201).json({
           data: null,
           message: "No meal history found for this client",
@@ -174,7 +177,7 @@ router.post(
       }
 
       res.json({
-        data: mealHistory,
+        data: filterMealHistory,
         message: "History retrieved",
         error: null,
       });
