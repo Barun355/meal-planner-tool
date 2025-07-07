@@ -197,7 +197,7 @@ const Template01 = ({
           <img
             src="/sia-health-logo.svg"
             alt="SIA Health Logo"
-            className="rounded-md bg-cover w-40"
+            className="rounded-md bg-cover w-full"
           />
         </div>
         <div className="bg-orange-300 p-8 text-xl text-center h-full min-w-[16rem] w-[18rem]">
