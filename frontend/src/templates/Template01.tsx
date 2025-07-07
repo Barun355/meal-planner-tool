@@ -176,7 +176,7 @@ const Template01 = ({
 
   return (
     <div
-      className="bg-[#FAE1CE] gap-3 p-4 overflow-auto w-full h-full"
+      className="bg-[#FAE1CE] gap-3 p-4 overflow-auto w-full h-full mt-[5rem]"
       id="diet-container"
       ref={dietContainer}
       style={{
