@@ -48,8 +48,8 @@ const Template01 = ({
 
   function dailyMealTemplate(day: string) {
     const dayHeading = `
-              <div class="bg-orange-600 py-4 px-6">
-                <span class="text-orange-50 font-bold">${weekMap[day]}</span>
+              <div class="bg-orange-600 py-4 px-6 h-full w-full">
+                <span class="text-orange-50 font-bold text-4xl">${weekMap[day]}</span>
               </div>
           `;
     var dietMeal = ``;
@@ -60,16 +60,16 @@ const Template01 = ({
       dietMeal =
         dietMeal +
         `
-                  <div class="bg-white p-2 min-h-[15rem] w-[14rem]">
-                    <span class="w-full h-full break-words text-center text-balance leading-relaxed flex justify-center items-center">${meals[meal].diet}</span>
+                  <div class="bg-white p-2 min-h-[18rem] w-[22rem]">
+                    <span class="w-full h-full break-words text-center text-balance leading-relaxed flex justify-center items-center text-2xl font-bol">${meals[meal].diet}</span>
                   </div>
               `;
     });
 
     return `
           <div
-              class="*:rounded-md *:flex *:justify-center *:items-center gap-1 *:font-semibold justify-center items-center w-fit"
-              style="display: grid; grid-template-rows: 3rem, repeat(7, 1.5fr); grid-template-columns: 1fr;"
+              class="*:rounded-md *:flex *:justify-center *:items-center gap-3 *:font-semibold justify-center items-center w-fit"
+              style="display: grid; grid-template-rows: 7.2rem repeat(7, 1.5fr); grid-template-columns: 1fr;"
           >
               ${dayHeading}
               ${dietMeal}
@@ -176,49 +176,54 @@ const Template01 = ({
 
   return (
     <div
-      className="bg-[#FAE1CE] gap-1 p-4 overflow-auto w-full h-full"
+      className="bg-[#FAE1CE] gap-3 p-4 overflow-auto w-full h-full"
       id="diet-container"
       ref={dietContainer}
       style={{
         display: "grid",
-        gridTemplateColumns: "repeat(8, 1fr)",
+        gridTemplateColumns: "18rem repeat(7, 1fr)",
       }}
     >
       <div
-        className="*:rounded-md *:flex *:justify-center *:items-center gap-1 *:font-semibold justify-center items-center grid grid-rows-[3rem_1.5fr_1.5fr_1.5fr_1.5fr_1.5fr_1.5fr_1.5fr] grid-cols-[1fr] mt-2"
+        className="*:rounded-md *:flex *:justify-center *:items-center gap-3 *:font-semibold justify-center items-center"
+        style={{
+          display: "grid",
+          gridTemplateRows: "7.2rem repeat(7, 1.5fr)",
+          gridTemplateColumns: "1fr"
+        }}
         id="diet-heading"
       >
-        <div className="py-4 px-6 h-14 w-full bg-white mb-2">
+        <div className="py-4 px-6 h-full min-w-[16rem] w-full bg-white">
           <img
             src="/sia-health-logo.svg"
             alt="SIA Health Logo"
             className="rounded-md bg-cover w-40"
           />
         </div>
-        <div className="bg-orange-300 p-8 text-xl text-center h-full w-full">
-          <span className="text-orange-900 font-bold text-2xl">
+        <div className="bg-orange-300 p-8 text-xl text-center h-full min-w-[16rem] w-[18rem]">
+          <span className="text-orange-900 font-extrabold text-5xl">
             Early Morning
           </span>
         </div>
-        <div className="bg-orange-300 p-8 text-xl text-center h-full w-full">
-          <span className="text-orange-900 font-bold text-2xl">Breakfast</span>
+        <div className="bg-orange-300 p-8 text-xl text-center h-full min-w-[16rem] w-[18rem]">
+          <span className="text-orange-900 font-extrabold text-5xl">Breakfast</span>
         </div>
-        <div className="bg-orange-300 p-8 text-xl text-center h-full w-full">
-          <span className="text-orange-900 font-bold text-2xl">Mid Meal</span>
+        <div className="bg-orange-300 p-8 text-xl text-center h-full min-w-[16rem] w-[18rem]">
+          <span className="text-orange-900 font-extrabold text-5xl">Mid Meal</span>
         </div>
-        <div className="bg-orange-300 p-8 text-xl text-center h-full w-full">
-          <span className="text-orange-900 font-bold text-2xl">Lunch</span>
+        <div className="bg-orange-300 p-8 text-xl text-center h-full min-w-[16rem] w-[18rem]">
+          <span className="text-orange-900 font-extrabold text-5xl">Lunch</span>
         </div>
-        <div className="bg-orange-300 p-8 text-xl text-center h-full w-full">
-          <span className="text-orange-900 font-bold text-2xl">
+        <div className="bg-orange-300 p-8 text-xl text-center h-full min-w-[16rem] w-[18rem]">
+          <span className="text-orange-900 font-extrabold text-5xl">
             Evening Snacks
           </span>
         </div>
-        <div className="bg-orange-300 p-8 text-xl text-center h-full w-full">
-          <span className="text-orange-900 font-bold text-2xl">Dinner</span>
+        <div className="bg-orange-300 p-8 text-xl text-center h-full min-w-[16rem] w-[18rem]">
+          <span className="text-orange-900 font-extrabold text-5xl">Dinner</span>
         </div>
-        <div className="bg-orange-300 p-8 text-xl text-center h-full w-full">
-          <span className="text-orange-900 font-bold text-2xl">
+        <div className="bg-orange-300 p-8 text-xl text-center h-full min-w-[16rem] w-[18rem]">
+          <span className="text-orange-900 font-extrabold text-5xl">
             Post Dinner
           </span>
         </div>
