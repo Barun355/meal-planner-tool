@@ -9,7 +9,22 @@ import { authorize } from "./middleware/auth.middleware";
 import fs from "fs";
 
 const PORT = process.env.PORT || 8080;
-const CORS = process.env.CORS || "http://localhost:5173"
+const allowedOrigins =
+  process.env.CORS || "http://localhost:5173,http://127.0.0.1:5500";
+
+// Configure CORS options
+const corsOptions: cors.CorsOptions = {
+  origin: function (origin, callback) {
+    const originList = allowedOrigins.split(",");
+    if (!origin || originList.indexOf(origin) !== -1) {
+      callback(null, true); // Allow the request
+    } else {
+      callback(new Error("Not allowed by CORS")); // Deny the request
+    }
+  },
+  credentials: true, // Allow sending cookies and HTTP authentication credentials
+};
+
 const app = express();
 
 const storage = multer.diskStorage({
@@ -17,7 +32,7 @@ const storage = multer.diskStorage({
     fs.mkdir("./uploads", { recursive: true }, (err) => {
       if (err) {
         console.error("Error creating uploads directory:", err);
-        return cb(err, './uploads');
+        return cb(err, "./uploads");
       }
       cb(null, "./uploads");
     });
@@ -28,12 +43,7 @@ const storage = multer.diskStorage({
 });
 const upload = multer({ storage });
 
-app.use(
-  cors({
-    origin: [CORS],
-    credentials: true,
-  })
-);
+app.use(cors(corsOptions));
 
 app.use(express.json());
 
@@ -51,8 +61,9 @@ app.use("/api/v1/test", (_, res) => {
 import mealRoute from "./routers/meal.route";
 import clientRoute from "./routers/client.route";
 import teamRoute from "./routers/team.route";
-import userRoute from "./routers/user.route"
-import featureFlagRoute from "./routers/featureFlag.route"
+import userRoute from "./routers/user.route";
+import featureFlagRoute from "./routers/featureFlag.route";
+import quizRoute from "./routers/quiz.route";
 
 // routing based on the api endpoints
 app.use(
@@ -63,11 +74,7 @@ app.use(
   mealRoute
 );
 
-app.use(
-  "/api/v1/client",
-  clerkMiddleware(),
-  clientRoute
-);
+app.use("/api/v1/client", clerkMiddleware(), clientRoute);
 
 app.use(
   "/api/v1/team",
@@ -76,20 +83,16 @@ app.use(
   teamRoute
 );
 
-app.use(
-  "/api/v1/user",
-  clerkMiddleware(),
-  authorize(["admin"]),
-  userRoute
-);
+app.use("/api/v1/user", clerkMiddleware(), authorize(["admin"]), userRoute);
 
 app.use(
   "/api/v1/feature-flag",
   clerkMiddleware(),
   authorize(["admin", "team"]),
   featureFlagRoute
-)
+);
 
+app.use("/api/v1/quiz", quizRoute);
 // serving ther server on PORT
 app.listen(PORT, () => {
   console.log(`Server is running on http://localhost:${PORT}`);
