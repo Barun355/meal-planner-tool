@@ -165,7 +165,9 @@ router.post(
       const filterMealHistory =
         role === "admin"
           ? mealHistory
-          : mealHistory.map((meal) => meal.createdBy === userId);
+          : mealHistory.filter((meal) => meal.createdBy === userId);
+
+      console.log(filterMealHistory);
 
       if (filterMealHistory.length === 0) {
         res.status(201).json({

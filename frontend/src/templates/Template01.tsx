@@ -60,7 +60,7 @@ const Template01 = ({
       dietMeal =
         dietMeal +
         `
-                  <div class="bg-white p-2 min-h-[18rem] w-[22rem]">
+                  <div class="bg-white p-2 min-h-[18rem] h-full w-[22rem]">
                     <span class="w-full h-full break-words text-center text-balance leading-relaxed flex justify-center items-center text-2xl font-bol">${meals[meal].diet}</span>
                   </div>
               `;
