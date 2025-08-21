@@ -12,6 +12,6 @@ export default defineConfig({
     },
   },
   server: {
-    allowedHosts: ["balanceyou.in"]
+    allowedHosts: ["balancedme.in", "balanceyou.in", "bnstech.online"]
   }
 });
