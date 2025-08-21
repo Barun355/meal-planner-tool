@@ -7,12 +7,15 @@ import GlobalErrorPage from "./pages/global-error.tsx";
 import { ClerkProvider } from "@clerk/clerk-react";
 import DashboardLayout from "./pages/Dashboard/layout.tsx";
 import Dashboard from "./pages/Dashboard/index.tsx";
-import Meals from "./pages/Dashboard/meals.tsx";
 import Clients from "./pages/Dashboard/clients.tsx";
 import { Toaster } from "sonner";
 import ClientHistory from "./pages/Dashboard/client/client-history.tsx";
 import UsersPage from "./pages/Dashboard/users.tsx";
 import RenderMealTemplate from "./pages/Dashboard/render-meal-template.tsx";
+import Meals from "./pages/Dashboard/meals/index.tsx";
+import MealLayout from "./pages/Dashboard/meals/meal-layout.tsx";
+import NewMeal from "./pages/Dashboard/meals/new-meal.tsx";
+import MealTemplate from "./pages/Dashboard/meals/meal-template.tsx";
 
 const CLERK_PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
 
@@ -43,7 +46,21 @@ const router = createBrowserRouter([
       },
       {
         path: "meals",
-        element: <Meals />,
+        element: <MealLayout />,
+        children: [
+          {
+            path: "",
+            element: <Meals />,
+          },
+          {
+            path: "new-meals",
+            element: <NewMeal />
+          },
+          {
+            path: "template",
+            element: <MealTemplate />
+          }
+        ]
       },
       {
         path: "clients",
