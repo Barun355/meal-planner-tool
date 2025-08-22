@@ -23,8 +23,9 @@ model Users {
   createdAt     DateTime
   updatedAt     DateTime?
 
-  client        Clients?    @relation("User")
-  mealCreatedBy MealPlans[] @relation("MealCreatedBy")
+  client                  Clients?       @relation("User")
+  mealCreatedBy           MealPlans[]    @relation("MealCreatedBy")
+  mealTeamplatedCreatedBy MealTemplate[] @relation("MealTemplateCreatedBy")
 }
 
 enum Role {
@@ -45,15 +46,67 @@ model Clients {
   user Users @relation("User", fields: [userId], references: [id], onDelete: Cascade)
 }
 
-model MealPlans {
-  id        String @id @default(uuid())
+// model MealPlans {
+//   id        String @id @default(uuid())
+//   createdBy String
+//   clientId  String
+
+//   meals Json
+
+//   createdAt DateTime  @default(now())
+//   updatedAt DateTime?
+
+//   client        Clients @relation("MealClient", fields: [clientId], references: [id], onDelete: Cascade)
+//   mealCreatedBy Users   @relation("MealCreatedBy", fields: [createdBy], references: [id], onDelete: Cascade)
+// }
+
+model MealTemplate {
+  id                              String @id @default(uuid())
+  name                            String
+  category                        String
+  targetAudience                  String
+  dietaryRestrictionCompatibility String
+  remarks                         String
+  standardPortionSize             String
+  commonInstruction               String
+  durations                       Json
+  meals                           Json
+  mealTimes                       Json
+  usedCount                       BigInt
+
   createdBy String
-  clientId  String
 
-  meals Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  createdAt DateTime  @default(now())
-  updatedAt DateTime?
+  mealTemplateCreatedBy Users @relation("MealTemplateCreatedBy", fields: [createdBy], references: [id], onDelete: Cascade)
+}
+
+enum MealStatus {
+  DRAFT
+  CREATED
+  MANUALLYREVIEWED
+  PUBLISHED
+  UNPUBLISHED
+}
+
+model MealPlans {
+  id              String @id @default(uuid())
+  meals           Json
+  mealTime        Json
+  durations       Json
+  manualCheckList Json
+
+  createdBy  String
+  clientId   String
+  templateId String
+
+  mealStatus MealStatus
+
+  delete Boolean
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   client        Clients @relation("MealClient", fields: [clientId], references: [id], onDelete: Cascade)
   mealCreatedBy Users   @relation("MealCreatedBy", fields: [createdBy], references: [id], onDelete: Cascade)
