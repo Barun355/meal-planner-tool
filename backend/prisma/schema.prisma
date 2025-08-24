@@ -62,7 +62,7 @@ model Clients {
 
 model MealTemplate {
   id                              String @id @default(uuid())
-  name                            String
+  name                            String @unique()
   category                        String
   targetAudience                  String
   dietaryRestrictionCompatibility String
@@ -74,6 +74,8 @@ model MealTemplate {
   mealTimes                       Json
   usedCount                       BigInt
 
+  delete Boolean @default(false)
+
   createdBy String
 
   createdAt DateTime @default(now())
@@ -84,8 +86,6 @@ model MealTemplate {
 
 enum MealStatus {
   DRAFT
-  CREATED
-  MANUALLYREVIEWED
   PUBLISHED
   UNPUBLISHED
 }
@@ -99,11 +99,12 @@ model MealPlans {
 
   createdBy  String
   clientId   String
-  templateId String
+  templateId String?
 
   mealStatus MealStatus
 
-  delete Boolean
+  delete    Boolean @default(false)
+  shareable Boolean @default(false)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

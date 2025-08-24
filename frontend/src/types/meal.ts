@@ -2,7 +2,7 @@
 export type DailyMealPlanType = {
   // Meal Times key and can have values like 'before-breakfast', 'breakfast', ...etc
   [key: string]: {
-    timestamp: Date;
+    timestamp: string;
     note: string;
     quantity: string;
     diet: string;
@@ -21,12 +21,7 @@ export type CheckListType = {
 };
 
 export type CheckListStatus = "started" | "pending" | "passed" | "rejected";
-export type MealStatus =
-  | "draft"
-  | "created"
-  | "manually-reviewd"
-  | "published"
-  | "unpublished";
+export type MealStatus = "draft" | "published" | "unpublished";
 
 export type ManualCheckListType = {
   checkLists: CheckListType[];
@@ -60,10 +55,12 @@ export type MealPlanType = {
 
   createdBy: string;
   clientId: string;
+  templateId: string;
 
   mealStatus: MealStatus;
 
   delete: boolean;
+  shareable: boolean;
 
   createdAt: Date;
   updatedAt: Date;

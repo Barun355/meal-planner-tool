@@ -21,12 +21,7 @@ type CheckListType = {
 };
 
 type CheckListStatus = "started" | "pending" | "passed" | "rejected";
-type MealStatus =
-  | "draft"
-  | "created"
-  | "manually-reviewd"
-  | "published"
-  | "unpublished";
+type MealStatus = "draft" | "published" | "unpublished";
 
 type ManualCheckListType = {
   checkLists: CheckListType[];
@@ -60,10 +55,12 @@ export type MealPlanType = {
 
   createdBy: string;
   clientId: string;
+  templateId: string;
 
   mealStatus: MealStatus;
 
   delete: boolean;
+  shareable: boolean;
 
   createdAt: Date;
   updatedAt: Date;

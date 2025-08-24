@@ -1,20 +1,11 @@
-import NotFoundMeal from "@/components/meals/NotFoundMeal";
-import TeamMealGemini from "@/components/meals/TeamMealGemini";
-import TeamMealSheet from "@/components/meals/TeamMealSheet";
-import { useFeatureFlagStore } from "@/store/featureFlag.store";
-import { useUserStore } from "@/store/user.store";
-
 
 const NewMeal = () => {
-  const { getCurrentUserRole } = useUserStore();
-  const isCreateMealViaSheet = useFeatureFlagStore(state => state.createMealViaSheet);
 
-  switch (getCurrentUserRole()) {
-    case "team":
-      return isCreateMealViaSheet ? <TeamMealSheet /> : <TeamMealGemini />;
-    default:
-      return <NotFoundMeal />;
-  }
+  return (
+    <div className="bg-accent text-accent-foreground h-full w-full flex rounded-md justify-center items-center">
+      New Meal Plan Dashboard
+    </div>
+  )
 };
 
 export default NewMeal;
