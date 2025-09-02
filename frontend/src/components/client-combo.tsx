@@ -1,10 +1,10 @@
-"use client"
+"use client";
 
-import * as React from "react"
-import { Check, ChevronsUpDown } from "lucide-react"
+import * as React from "react";
+import { Check, ChevronsUpDown } from "lucide-react";
 
-import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 import {
   Command,
   CommandEmpty,
@@ -12,19 +12,19 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-} from "@/components/ui/command"
+} from "@/components/ui/command";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/ui/popover"
-import { useUserStore } from "@/store/user.store"
+} from "@/components/ui/popover";
+import { useUserStore } from "@/store/user.store";
 
-export function ClientComboBox() {
-  const [open, setOpen] = React.useState(false)
-  const [value, setValue] = React.useState("")
+export function ClientComboBox({ defaultClient, onChangeClient }: { defaultClient?: string; onChangeClient: (clientId: string) => void }) {
+  const [open, setOpen] = React.useState(false);
+  const [value, setValue] = React.useState(defaultClient || "");
 
-  const { clientList } = useUserStore()
+  const { clientList } = useUserStore();
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -33,11 +33,14 @@ export function ClientComboBox() {
           variant="outline"
           role="combobox"
           aria-expanded={open}
-          className="w-full justify-between"
+          className="w-full flex justify-between"
         >
-          {value
-            ? clientList.find((client) => client.userName === value)?.userName
-            : "Select client..."}
+          <span className="flex-1 text-start capitalize">
+            {value === "none" && "No client selected"}
+            {value
+              ? clientList.find((client) => client.userName === value)?.userName.split("_").join(" ")
+              : "Select client..."}
+          </span>
           <ChevronsUpDown className="opacity-50" />
         </Button>
       </PopoverTrigger>
@@ -46,16 +49,30 @@ export function ClientComboBox() {
           <CommandInput placeholder="Search client..." className="h-9" />
           <CommandList>
             <CommandEmpty className="p-1">
-              <Button className="w-full" variant="secondary">Add Client</Button>
+              <Button className="w-full" variant="secondary">
+                Add Client
+              </Button>
             </CommandEmpty>
             <CommandGroup>
+              <CommandItem
+                value="none"
+                key="none"
+                onSelect={() => {
+                  setValue("none");
+                  setOpen(false);
+                  onChangeClient("none");
+                }}
+              >
+                None
+              </CommandItem>
               {clientList.map((client) => (
                 <CommandItem
                   key={client.id}
                   value={client.userName}
                   onSelect={(currentValue) => {
-                    setValue(currentValue === value ? "" : currentValue)
-                    setOpen(false)
+                    setValue(currentValue === value ? "" : currentValue);
+                    setOpen(false);
+                    onChangeClient(currentValue)
                   }}
                 >
                   {client.userName}
@@ -72,5 +89,5 @@ export function ClientComboBox() {
         </Command>
       </PopoverContent>
     </Popover>
-  )
+  );
 }

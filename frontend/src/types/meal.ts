@@ -1,12 +1,15 @@
 // Helper Types
+
+export type IndividualMealType = {
+  timestamp: string;
+  note: string;
+  quantity: string;
+  diet: string;
+};
+
 export type DailyMealPlanType = {
   // Meal Times key and can have values like 'before-breakfast', 'breakfast', ...etc
-  [key: string]: {
-    timestamp: string;
-    note: string;
-    quantity: string;
-    diet: string;
-  };
+  [key: string]: IndividualMealType;
 };
 
 export type MealTimeType = {
@@ -14,18 +17,20 @@ export type MealTimeType = {
   time: string; // Time for the specific meal
 };
 
+export type MealDurationType = "daily" | "weekly" | "custom";
+
 export type CheckListType = {
   id: string;
   label: string; // CheckList Text
   passed: boolean; // Is CheckList passed
 };
 
-export type CheckListStatus = "started" | "pending" | "passed" | "rejected";
-export type MealStatus = "draft" | "published" | "unpublished";
+export type CheckListStatusType = "started" | "pending" | "passed" | "rejected";
+export type MealStatusType = "draft" | "published" | "unpublished";
 
 export type ManualCheckListType = {
   checkLists: CheckListType[];
-  status: CheckListStatus;
+  status: CheckListStatusType;
   review: {
     by: "SELF" | string;
     comments: string;
@@ -38,6 +43,9 @@ export type ManualCheckListType = {
 export type MealPlanType = {
   id: string;
 
+  title: string;
+  description: string;
+
   meals: {
     // Day keys can be 1, 2, 3, 4 representing days or the date representing the exact date or the Days in Words like Monday, Tuesday, Wednesday, Thursday, ...etc.
     [key: string]: DailyMealPlanType;
@@ -48,7 +56,7 @@ export type MealPlanType = {
   durations: {
     start: Date;
     end: Date;
-    type: "daily" | "weekly" | "custom";
+    type: MealDurationType;
   };
 
   manualCheckList: [ManualCheckListType, ManualCheckListType];
@@ -56,8 +64,9 @@ export type MealPlanType = {
   createdBy: string;
   clientId: string;
   templateId: string;
+  category: string;
 
-  mealStatus: MealStatus;
+  status: MealStatusType;
 
   delete: boolean;
   shareable: boolean;
@@ -78,7 +87,7 @@ export type MealTemplateType = {
   duration: {
     start: Date;
     end: Date;
-    type: "daily" | "weekly";
+    type: MealDurationType;
   };
 
   meals: {

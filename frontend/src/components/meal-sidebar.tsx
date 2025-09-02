@@ -14,9 +14,14 @@ import {
   SelectValue,
 } from "./ui/select";
 import { ScrollArea } from "@radix-ui/react-scroll-area";
-import type { MealTemplateType, MealTimeType } from "@/types/meal";
-import AddMealTime from "./meal-sidebar/meal-time";
-
+import type {
+  MealDurationType,
+  MealTemplateType,
+  MealTimeType,
+} from "@/types/meal";
+import AddMealTime from "./meal-sidebar/meal/MealTime";
+import { useMealStore } from "@/store/meal.store";
+import { toast } from "sonner";
 
 const templateList: MealTemplateType[] = [
   {
@@ -348,16 +353,23 @@ const templateList: MealTemplateType[] = [
 ];
 
 const MealSidebar = ({ open }: { open: boolean }) => {
-  const [duration, setDuration] = useState<"daily" | "weekly" | "custom">(
-    "daily"
+  const { newMeal, setNewMealPlan } = useMealStore();
+
+  const [duration, setDuration] = useState<MealDurationType>(
+    newMeal.durations?.type || "daily"
   );
 
-  const [currentTemplateCategory, setCurrentTemplateCategory] = useState("");
-  const [mealTimes, setMealTimes] = useState<MealTimeType[]>([
-    { name: "Breakfast", time: "08:00 am" },
-    { name: "Lunch", time: "13:00 am" },
-    { name: "Dinner", time: "19:30 am" },
-  ]);
+  function handleUpdateMealTime(mealTimes: MealTimeType[]) {
+    setNewMealPlan("mealTimes", mealTimes);
+  }
+
+  function handleUpdateTemplateList(templateId: string) {
+    setNewMealPlan("templateId", templateId);
+  }
+
+  function handleUpdateClient(clientId: string) {
+    setNewMealPlan("clientId", clientId);
+  }
 
   return (
     <div
@@ -370,7 +382,7 @@ const MealSidebar = ({ open }: { open: boolean }) => {
         <h1 className="scroll-m-10 text-center text-md font-semibold tracking-tight text-balance">
           Client
         </h1>
-        <ClientComboBox />
+        <ClientComboBox defaultClient={newMeal.clientId} onChangeClient={handleUpdateClient} />
       </div>
       <div className="flex flex-col gap-1 justify-start items-start rounded-md">
         <h1 className="scroll-m-10 text-center text-md font-semibold tracking-tight text-balance">
@@ -378,21 +390,31 @@ const MealSidebar = ({ open }: { open: boolean }) => {
         </h1>
         <ToggleGroup type="single" variant="outline" defaultValue={duration}>
           <ToggleGroupItem
-            onClick={() => setDuration("daily")}
+            onClick={() => {
+              setDuration("daily")
+              setNewMealPlan("durations", {...newMeal.durations, type: "daily"})
+            }}
             value="daily"
             className="px-3"
           >
             Daily
           </ToggleGroupItem>
           <ToggleGroupItem
-            onClick={() => setDuration("weekly")}
+            onClick={() => {
+              setDuration("weekly")
+              setNewMealPlan("durations", {...newMeal.durations, type: "weekly"})
+            }}
             value="weekly"
             className="px-3"
           >
             Weekly
           </ToggleGroupItem>
           <ToggleGroupItem
-            onClick={() => setDuration("custom")}
+            onClick={() => {
+              toast.warning("Currently custom date is not supported")
+              setDuration("daily")
+              setNewMealPlan("durations", {...newMeal.durations, type: "daily"})
+            }}
             value="custom"
             className="px-3"
           >
@@ -405,12 +427,22 @@ const MealSidebar = ({ open }: { open: boolean }) => {
         <h1 className="scroll-m-10 text-center text-md font-semibold tracking-tight text-balance">
           Templates
         </h1>
-        <TemplateComboBox />
+        <TemplateComboBox
+          defaultTemplateId="all"
+          templateList={templateList}
+          onChangeMealTemplate={handleUpdateTemplateList}
+        />
+      </div>
+
+      <div className="flex flex-col gap-1 justify-start items-start rounded-md">
+        <h1 className="scroll-m-10 text-center text-md font-semibold tracking-tight text-balance">
+          Category
+        </h1>
         <Select
-          value={currentTemplateCategory}
-          onValueChange={(value) => setCurrentTemplateCategory(value)}
+          value={newMeal.category}
+          onValueChange={(value) => setNewMealPlan("category", value)}
         >
-          <SelectTrigger className="w-full mt-2">
+          <SelectTrigger className="w-full mt-0">
             <SelectValue placeholder="Select category" />
           </SelectTrigger>
           <SelectContent>
@@ -452,7 +484,10 @@ const MealSidebar = ({ open }: { open: boolean }) => {
         </ScrollArea>
       </div>
 
-      <AddMealTime mealTimes={mealTimes} setMealTimes={setMealTimes} />
+      <AddMealTime
+        mealTimes={newMeal.mealTimes}
+        setMealTimes={handleUpdateMealTime}
+      />
     </div>
   );
 };

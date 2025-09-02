@@ -1,10 +1,10 @@
-"use client"
+"use client";
 
-import * as React from "react"
-import { Check, ChevronsUpDown } from "lucide-react"
+import * as React from "react";
+import { Check, ChevronsUpDown } from "lucide-react";
 
-import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 import {
   Command,
   CommandEmpty,
@@ -12,39 +12,25 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-} from "@/components/ui/command"
+} from "@/components/ui/command";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/ui/popover"
+} from "@/components/ui/popover";
+import type { MealTemplateType } from "@/types/meal";
 
-export function TemplateComboBox() {
-  const [open, setOpen] = React.useState(false)
-  const [value, setValue] = React.useState("")
-  
-  const templateList = [
-    {
-        id: "id-1",
-        name: "Tempate 01",
-    },
-    {
-        id: "id-2",
-        name: "Tempate 02",
-    },
-    {
-        id: "id-3",
-        name: "Tempate 03",
-    },
-    {
-        id: "id-4",
-        name: "Tempate 04",
-    },
-    {
-        id: "id-5",
-        name: "Tempate 05",
-    },
-  ]
+export function TemplateComboBox({
+  defaultTemplateId,
+  templateList,
+  onChangeMealTemplate,
+}: {
+  defaultTemplateId: string;
+  templateList: MealTemplateType[];
+  onChangeMealTemplate: (templateId: string) => void;
+}) {
+  const [open, setOpen] = React.useState(false);
+  const [value, setValue] = React.useState(defaultTemplateId || "all");
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -55,8 +41,9 @@ export function TemplateComboBox() {
           aria-expanded={open}
           className="w-full justify-between"
         >
+          {value === "all" && "All Templates"}
           {value
-            ? templateList.find((template) => template.name === value)?.name
+            ? templateList.find((template) => template.id === value)?.name
             : "Select template..."}
           <ChevronsUpDown className="opacity-50" />
         </Button>
@@ -66,16 +53,30 @@ export function TemplateComboBox() {
           <CommandInput placeholder="Search template..." className="h-9" />
           <CommandList>
             <CommandEmpty className="p-1">
-              <Button className="w-full" variant="secondary">Add template</Button>
+              <Button className="w-full" variant="secondary">
+                Add template
+              </Button>
             </CommandEmpty>
             <CommandGroup>
+              <CommandItem
+                key="all"
+                value="all"
+                onSelect={() => {
+                  setValue("all");
+                  onChangeMealTemplate("all")
+                  setOpen(false);
+                }}
+              >
+                All Templates
+              </CommandItem>
               {templateList.map((template) => (
                 <CommandItem
                   key={template.id}
-                  value={template.name}
+                  value={template.id}
                   onSelect={(currentValue) => {
-                    setValue(currentValue === value ? "" : currentValue)
-                    setOpen(false)
+                    setValue(currentValue === value ? "" : template.id);
+                    setOpen(false);
+                    onChangeMealTemplate(template.id)
                   }}
                 >
                   {template.name}
@@ -92,5 +93,5 @@ export function TemplateComboBox() {
         </Command>
       </PopoverContent>
     </Popover>
-  )
+  );
 }

@@ -93,15 +93,18 @@ enum MealStatus {
 model MealPlans {
   id              String @id @default(uuid())
   meals           Json
+  title           String
   mealTime        Json
   durations       Json
+  description     String
   manualCheckList Json
 
   createdBy  String
   clientId   String
   templateId String?
+  category   String
 
-  mealStatus MealStatus
+  status MealStatus
 
   delete    Boolean @default(false)
   shareable Boolean @default(false)
