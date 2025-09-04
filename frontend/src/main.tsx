@@ -16,6 +16,8 @@ import Meals from "./pages/Dashboard/meals/index.tsx";
 import MealLayout from "./pages/Dashboard/meals/meal-layout.tsx";
 import NewMeal from "./pages/Dashboard/meals/new-meal.tsx";
 import MealTemplate from "./pages/Dashboard/meals/meal-template.tsx";
+import NewMealItemDialogContextProvider from "./components/meal-dialog.tsx";
+import { NewMealItemDialog } from "./components/meals/components/NewMealItemDialog.tsx";
 
 const CLERK_PUBLISHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
 
@@ -54,13 +56,18 @@ const router = createBrowserRouter([
           },
           {
             path: "new-meals",
-            element: <NewMeal />
+            element: (
+              <NewMealItemDialogContextProvider>
+                <NewMeal />
+                <NewMealItemDialog />
+              </NewMealItemDialogContextProvider>
+            ),
           },
           {
             path: "template",
-            element: <MealTemplate />
-          }
-        ]
+            element: <MealTemplate />,
+          },
+        ],
       },
       {
         path: "clients",
@@ -72,20 +79,20 @@ const router = createBrowserRouter([
       },
       {
         path: "meal-template",
-        element: <RenderMealTemplate />
-      }
+        element: <RenderMealTemplate />,
+      },
     ],
   },
 ]);
 
 createRoot(document.getElementById("root")!).render(
   // <StrictMode>
-    <ClerkProvider
-      publishableKey={CLERK_PUBLISHABLE_KEY}
-      afterSignOutUrl="/login"
-    >
-      <RouterProvider router={router} />
-      <Toaster position="top-center" className="text-orange-400" />
-    </ClerkProvider>
+  <ClerkProvider
+    publishableKey={CLERK_PUBLISHABLE_KEY}
+    afterSignOutUrl="/login"
+  >
+    <RouterProvider router={router} />
+    <Toaster position="top-center" className="text-orange-400" />
+  </ClerkProvider>
   // </StrictMode>
 );

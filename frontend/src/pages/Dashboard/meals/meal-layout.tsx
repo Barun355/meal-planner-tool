@@ -1,4 +1,5 @@
 import MealSidebar from "@/components/meal-sidebar";
+import MealPreview from "@/components/meals/MealPreview";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -10,6 +11,7 @@ import { Outlet, useLocation } from "react-router-dom";
 
 const MealLayout = () => {
   const [mealSidebarOpen, setMealSidebarOpen] = useState(true);
+  const [openMealPreview, setOpenMealPreview] = useState(false);
 
   const location = useLocation();
 
@@ -40,7 +42,7 @@ const MealLayout = () => {
               <PanelRightIcon />
             </Button>
             <div className="flex items-center space-x-2">
-              <Switch id="meal-preview" />
+              <Switch id="meal-preview" checked={openMealPreview} onCheckedChange={(checked) => setOpenMealPreview(checked)} />
               <Label htmlFor="meal-preview">Meal Preview</Label>
             </div>
           </div>
@@ -48,11 +50,17 @@ const MealLayout = () => {
       )}
       <div
         className={cn(
-          "flex-1 flex justify-center items-center h-[calc(100vh-1rem)] border overflow-hidden",
+          "flex-1 flex justify-center items-center h-[calc(100vh-1rem)] overflow-hidden",
           showSidebar(["new-meals"]) ? "mt-6" : ""
         )}
       >
-        <Outlet />
+        {
+          !openMealPreview ? (
+            <Outlet />
+          ) : (
+            <MealPreview />
+          )
+        }
       </div>
     </div>
   );

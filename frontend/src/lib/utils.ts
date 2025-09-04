@@ -25,3 +25,34 @@ export const getTimeColor = (time: string) => {
   if (hour < 17) return "text-blue-600 bg-blue-50";
   return "text-purple-600 bg-purple-50";
 };
+
+export const replaceSymbol = (
+  text: string,
+  type: "lower" | "upper" | "capitalize" = "capitalize",
+  firstChar: string = "-",
+  secondChar: string = " "
+) => {
+  let baseText = text.split(firstChar).join(secondChar);
+
+  switch (type) {
+    case "lower":
+      baseText = baseText.toLowerCase();
+      break;
+    case "upper":
+      baseText = baseText.toUpperCase();
+      break;
+    case "capitalize":
+      baseText = baseText
+        .split(secondChar)
+        .map(
+          (word) =>
+            `${word.charAt(0).toUpperCase() + word.slice(1, word.length).toLowerCase()}`
+        )
+        .join(secondChar);
+      break;
+    default:
+      return baseText;
+  }
+
+  return baseText;
+};

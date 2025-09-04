@@ -25,12 +25,10 @@ import { useMealStore } from "@/store/meal.store";
 
 const MealTime = ({
   mealTimes,
-  setMealTimes,
 }: {
   mealTimes: MealTimeType[] | undefined;
-  setMealTimes: (mealTimes: MealTimeType[]) => void;
 }) => {
-  const { addMealTime } = useMealStore()
+  const { addMealTime, handleRearrangeMealTime, updateMealTime } = useMealStore()
   const [meals, setMeals] = useState<MealTimeType[] | undefined>(mealTimes);
   const [showAddForm, setShowAddForm] = useState(false);
   const [newMealName, setNewMealName] = useState("");
@@ -56,7 +54,7 @@ const MealTime = ({
           const oldIndex = items.findIndex((item) => item.name === active.id);
           const newIndex = items.findIndex((item) => item.name === over?.id);
           const newMealTime = arrayMove(items, oldIndex, newIndex);
-          setMealTimes(newMealTime);
+          handleRearrangeMealTime(newMealTime);
           return newMealTime;
         }
         return;
@@ -64,27 +62,27 @@ const MealTime = ({
     }
   }
 
-  const handleUpdateMeal = (id: string, name: string, time: string) => {
-    const updatedMeals = meals!.map((meal) => (meal.name === id ? { ...meal, name, time } : meal))
-    setMeals(updatedMeals);
-    setMealTimes(updatedMeals);
+  const handleUpdateMealTime = (id: string, name: string, time: string) => {
+    const updatedMealTime = meals!.map((meal) => (meal.name === id ? { ...meal, name, time } : meal))
+    setMeals(updatedMealTime);
+    updateMealTime(id, name, time);
   };
 
-  const handleDeleteMeal = (id: string) => {
+  const handleDeleteMealTime = (id: string) => {
     const deletedMeal = meals!.filter((meal) => meal.name !== id);
     setMeals(deletedMeal);
-    setMealTimes(deletedMeal);
+    handleRearrangeMealTime(deletedMeal);
   };
 
-  const handleAddMeal = () => {
+  const handleAddMealTime = () => {
     if (newMealName.trim() && newMealTime.trim()) {
       const newMeal: MealTimeType = {
-        name: newMealName.trim(),
+        name: newMealName.trim().replace(" ", "-").toLowerCase(),
         time: newMealTime,
       };
       setMeals([...meals!, newMeal]);
-      setMealTimes([...meals!, newMeal]);
       addMealTime(newMeal)
+      handleRearrangeMealTime([...meals!, newMeal])
       setNewMealName("");
       setNewMealTime("");
       setShowAddForm(false);
@@ -119,8 +117,8 @@ const MealTime = ({
                   <MealTimeItem
                     key={meal.name}
                     meal={meal}
-                    onUpdate={handleUpdateMeal}
-                    onDelete={handleDeleteMeal}
+                    onUpdate={handleUpdateMealTime}
+                    onDelete={handleDeleteMealTime}
                   />
                 ))}
               </div>
@@ -145,7 +143,7 @@ const MealTime = ({
             />
             <div className="flex gap-2">
               <button
-                onClick={handleAddMeal}
+                onClick={handleAddMealTime}
                 className="flex-1 bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors font-medium"
               >
                 Add Meal

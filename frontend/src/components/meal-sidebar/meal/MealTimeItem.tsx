@@ -3,7 +3,7 @@ import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { GripVertical, Clock, Edit2, Trash2, Check, X } from 'lucide-react';
 import type { MealTimeType } from '@/types/meal';
-import { getTimeColor } from '@/lib/utils';
+import { getTimeColor, replaceSymbol } from '@/lib/utils';
 
 interface MealTimeItemProps {
   meal: MealTimeType;
@@ -32,7 +32,7 @@ function MealTimeItem({ meal, onUpdate, onDelete }: MealTimeItemProps) {
 
   const handleSave = () => {
     if (editName.trim() && editTime.trim()) {
-      onUpdate(meal.name, editName.trim(), editTime);
+      onUpdate(meal.name, replaceSymbol(editName.trim(), "lower", " ", "-"), editTime);
       setIsEditing(false);
     }
   };
@@ -65,14 +65,14 @@ function MealTimeItem({ meal, onUpdate, onDelete }: MealTimeItemProps) {
             <div className="space-y-3">
               <input
                 type="text"
-                value={editName}
+                value={replaceSymbol(editName, "capitalize", "-", " ")}
                 onChange={(e) => setEditName(e.target.value)}
                 className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 placeholder="Meal name"
               />
               <input
                 type="time"
-                value={editTime}
+                value={replaceSymbol(editTime, "capitalize", "-", " ")}
                 onChange={(e) => setEditTime(e.target.value)}
                 className="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
               />
@@ -80,7 +80,7 @@ function MealTimeItem({ meal, onUpdate, onDelete }: MealTimeItemProps) {
           ) : (
             <div className="space-y-1">
               <h3 className="font-medium text-gray-900 capitalize">
-                {meal.name.replace('-', ' ')}
+                {replaceSymbol(meal.name, "capitalize", "-", " ")}
               </h3>
               <div className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-sm font-medium ${getTimeColor(meal.time)}`}>
                 <Clock size={14} />

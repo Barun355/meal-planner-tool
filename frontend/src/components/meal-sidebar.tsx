@@ -17,9 +17,8 @@ import { ScrollArea } from "@radix-ui/react-scroll-area";
 import type {
   MealDurationType,
   MealTemplateType,
-  MealTimeType,
 } from "@/types/meal";
-import AddMealTime from "./meal-sidebar/meal/MealTime";
+import MealTime from "./meal-sidebar/meal/MealTime";
 import { useMealStore } from "@/store/meal.store";
 import { toast } from "sonner";
 
@@ -353,22 +352,18 @@ const templateList: MealTemplateType[] = [
 ];
 
 const MealSidebar = ({ open }: { open: boolean }) => {
-  const { newMeal, setNewMealPlan } = useMealStore();
+  const { newMeal, updateNewMealDetail, updateMealDurationType } = useMealStore();
 
   const [duration, setDuration] = useState<MealDurationType>(
     newMeal.durations?.type || "daily"
   );
 
-  function handleUpdateMealTime(mealTimes: MealTimeType[]) {
-    setNewMealPlan("mealTimes", mealTimes);
-  }
-
   function handleUpdateTemplateList(templateId: string) {
-    setNewMealPlan("templateId", templateId);
+    updateNewMealDetail("templateId", templateId);
   }
 
   function handleUpdateClient(clientId: string) {
-    setNewMealPlan("clientId", clientId);
+    updateNewMealDetail("clientId", clientId);
   }
 
   return (
@@ -392,7 +387,7 @@ const MealSidebar = ({ open }: { open: boolean }) => {
           <ToggleGroupItem
             onClick={() => {
               setDuration("daily")
-              setNewMealPlan("durations", {...newMeal.durations, type: "daily"})
+              updateMealDurationType("daily")
             }}
             value="daily"
             className="px-3"
@@ -402,7 +397,7 @@ const MealSidebar = ({ open }: { open: boolean }) => {
           <ToggleGroupItem
             onClick={() => {
               setDuration("weekly")
-              setNewMealPlan("durations", {...newMeal.durations, type: "weekly"})
+              updateMealDurationType("weekly")
             }}
             value="weekly"
             className="px-3"
@@ -413,7 +408,7 @@ const MealSidebar = ({ open }: { open: boolean }) => {
             onClick={() => {
               toast.warning("Currently custom date is not supported")
               setDuration("daily")
-              setNewMealPlan("durations", {...newMeal.durations, type: "daily"})
+              updateMealDurationType("daily")
             }}
             value="custom"
             className="px-3"
@@ -440,7 +435,7 @@ const MealSidebar = ({ open }: { open: boolean }) => {
         </h1>
         <Select
           value={newMeal.category}
-          onValueChange={(value) => setNewMealPlan("category", value)}
+          onValueChange={(value) => updateNewMealDetail("category", value)}
         >
           <SelectTrigger className="w-full mt-0">
             <SelectValue placeholder="Select category" />
@@ -484,9 +479,8 @@ const MealSidebar = ({ open }: { open: boolean }) => {
         </ScrollArea>
       </div>
 
-      <AddMealTime
+      <MealTime
         mealTimes={newMeal.mealTimes}
-        setMealTimes={handleUpdateMealTime}
       />
     </div>
   );
