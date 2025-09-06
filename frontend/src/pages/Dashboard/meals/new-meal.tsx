@@ -206,7 +206,7 @@ const WeeklyMealPlanGridView = ({
       <div className="flex flex-col gap-0 pb-2">
         {!updateState.editTitle ? (
           <h2
-            className="text-lg font-semibold cursor-pointer"
+            className="text-lg font-semibold cursor-pointer w-fit"
             onClick={() =>
               setUdpateState((prev) => ({ ...prev, editTitle: true }))
             }
@@ -224,10 +224,6 @@ const WeeklyMealPlanGridView = ({
             className="text-lg font-semibold max-w-[12rem]"
             onKeyDown={(e) => {
               if (e.key === "Enter") {
-                if (title === "" || !title) {
-                  toast.error("Title cannot be empty");
-                  return;
-                }
                 updateNewMealDetail("title", title)
                 setUdpateState((prev) => ({ ...prev, editTitle: false }));
               }
@@ -236,7 +232,7 @@ const WeeklyMealPlanGridView = ({
         )}
         {!updateState.editDescription ? (
           <p
-            className="text-sm font-light cursor-pointer"
+            className="text-sm font-light cursor-pointer w-fit"
             onClick={() =>
               setUdpateState((prev) => ({ ...prev, editDescription: true }))
             }
@@ -253,10 +249,6 @@ const WeeklyMealPlanGridView = ({
             className="text-lg font-semibold max-w-[32rem]"
             onKeyDown={(e) => {
               if (e.key === "Enter" && e.ctrlKey) {
-                if (description === "" || !description) {
-                  toast.error("Description cannot be empty");
-                  return;
-                }
                 updateNewMealDetail("description", description)
                 setUdpateState((prev) => ({ ...prev, editDescription: false }));
               }

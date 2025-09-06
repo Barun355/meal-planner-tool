@@ -15,7 +15,6 @@ import {
 import {
   ChevronRight,
   Flag,
-  GalleryVerticalEnd,
   HomeIcon,
   Map,
   User,
@@ -62,7 +61,7 @@ const navItems = [
         title: "Template",
         url: "/dashboard/meals/template",
         role: ["team"],
-      }
+      },
     ],
   },
   {
@@ -89,9 +88,11 @@ export function AppSidebar({
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild>
               <Link to="/dashboard">
-                <div className="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg">
-                  <GalleryVerticalEnd className="size-4" />
-                </div>
+                <img
+                  src="/favicon.png"
+                  alt="SIA Health team dashboard icon."
+                  className="size-12 aspect-square border rounded-full border-primary/15"
+                />
                 <div className="flex flex-col gap-0.5 leading-none">
                   <span className="font-medium">SIA Health</span>
                   <span className="capitalize">{role}</span>
