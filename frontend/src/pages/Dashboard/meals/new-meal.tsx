@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import ManualChecklist from "@/components/CheckListSteps/ManualChecklist";
 import {
   useNewMealItemDialog,
@@ -9,6 +10,12 @@ import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { allCheckPassed } from "@/lib/cheklists";
+=======
+import { useNewMealItemDialog, type MealInfoType } from "@/components/meal-dialog";
+import { Input } from "@/components/ui/input";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Textarea } from "@/components/ui/textarea";
+>>>>>>> feature/meal-plan-v2
 import { cn, getStatusColor, getTimeColor, replaceSymbol } from "@/lib/utils";
 import { useMealStore } from "@/store/meal.store";
 import type { IndividualMealType, MealPlanType } from "@/types/meal";
@@ -17,6 +24,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 const NewMeal = () => {
+<<<<<<< HEAD
   const { newMeal, updateNewMealDetail } = useMealStore();
   const [isManualCheckListDialog, setIsManualCheckListDialog] = useState(false);
 
@@ -74,6 +82,33 @@ const NewMeal = () => {
               </TabsTrigger>
             </TabsList>
           </div>
+=======
+  const { newMeal } = useMealStore();
+  console.log("NewMeal: ", newMeal);
+  return (
+    <div className="h-full w-full flex flex-col rounded-md justify-center items-center p-2">
+      <Tabs defaultValue="grid" className="h-full w-full">
+        <div className="flex justify-between items-center h-fit w-full py-2">
+          <div className="flex gap-2 items-center justify-center">
+            <h1 className="text-base md:text-xl font-semibold">Meal Plan</h1>
+            <div
+              className={cn(
+                "inline-flex items-center gap-1 px-2 py-1 rounded-full text-sm font-medium",
+                getStatusColor(newMeal?.status!)
+              )}
+            >
+              {newMeal.status}
+            </div>
+          </div>
+          <TabsList>
+            <TabsTrigger className="min-w-[4rem]" value="grid">
+              Grid
+            </TabsTrigger>
+            <TabsTrigger className="min-w-[4rem]" value="table">
+              Table
+            </TabsTrigger>
+          </TabsList>
+>>>>>>> feature/meal-plan-v2
         </div>
         <TabsContent value="grid" className="">
           <div className="flex-1 bg-accent w-full h-full rounded-md overflow-hidden p-4">
@@ -213,7 +248,11 @@ const DailyMealPlanGridView = ({
                 key={idx}
                 idx={idx}
                 meal={mealPlan.meals!["today"][meal.name]}
+<<<<<<< HEAD
                 mealInfo={{ day: "today", mealTime: meal.name }}
+=======
+                mealInfo={{day: "today", mealTime: meal.name}}
+>>>>>>> feature/meal-plan-v2
                 isDialog
               />
             ))}
@@ -228,7 +267,11 @@ const WeeklyMealPlanGridView = ({
 }: {
   mealPlan: Partial<MealPlanType>;
 }) => {
+<<<<<<< HEAD
   const { updateNewMealDetail } = useMealStore();
+=======
+  const { updateNewMealDetail } = useMealStore()
+>>>>>>> feature/meal-plan-v2
   const [title, setTitle] = useState(mealPlan.title || "");
   const [description, setDescription] = useState(mealPlan.description || "");
 
@@ -239,7 +282,11 @@ const WeeklyMealPlanGridView = ({
 
   const colCount = 8;
 
+<<<<<<< HEAD
   console.log("WeeklyMealPlanGridView: ", { mealPlan });
+=======
+  console.log("WeeklyMealPlanGridView: ", {mealPlan});
+>>>>>>> feature/meal-plan-v2
   return (
     <div className="w-full h-full">
       <div className="flex flex-col gap-0 pb-2">
@@ -263,7 +310,11 @@ const WeeklyMealPlanGridView = ({
             className="text-lg font-semibold max-w-[12rem]"
             onKeyDown={(e) => {
               if (e.key === "Enter") {
+<<<<<<< HEAD
                 updateNewMealDetail("title", title);
+=======
+                updateNewMealDetail("title", title)
+>>>>>>> feature/meal-plan-v2
                 setUdpateState((prev) => ({ ...prev, editTitle: false }));
               }
             }}
@@ -288,7 +339,11 @@ const WeeklyMealPlanGridView = ({
             className="text-lg font-semibold max-w-[32rem]"
             onKeyDown={(e) => {
               if (e.key === "Enter" && e.ctrlKey) {
+<<<<<<< HEAD
                 updateNewMealDetail("description", description);
+=======
+                updateNewMealDetail("description", description)
+>>>>>>> feature/meal-plan-v2
                 setUdpateState((prev) => ({ ...prev, editDescription: false }));
               }
             }}
@@ -336,7 +391,11 @@ const WeeklyMealPlanGridView = ({
                 key={idx}
                 idx={idx}
                 meal={mealPlan.meals!["monday"][meal.name]}
+<<<<<<< HEAD
                 mealInfo={{ day: "monday", mealTime: meal.name }}
+=======
+                mealInfo={{day: "monday", mealTime: meal.name}}
+>>>>>>> feature/meal-plan-v2
                 isDialog
               />
             ))}
@@ -349,7 +408,11 @@ const WeeklyMealPlanGridView = ({
                 key={idx}
                 idx={idx}
                 meal={mealPlan.meals!["tuesday"][meal.name]}
+<<<<<<< HEAD
                 mealInfo={{ day: "tuesday", mealTime: meal.name }}
+=======
+                mealInfo={{day: "tuesday", mealTime: meal.name}}
+>>>>>>> feature/meal-plan-v2
                 isDialog
               />
             ))}
@@ -362,7 +425,11 @@ const WeeklyMealPlanGridView = ({
                 key={idx}
                 idx={idx}
                 meal={mealPlan.meals!["wednesday"][meal.name]}
+<<<<<<< HEAD
                 mealInfo={{ day: "wednesday", mealTime: meal.name }}
+=======
+                mealInfo={{day: "wednesday", mealTime: meal.name}}
+>>>>>>> feature/meal-plan-v2
                 isDialog
               />
             ))}
@@ -375,7 +442,11 @@ const WeeklyMealPlanGridView = ({
                 key={idx}
                 idx={idx}
                 meal={mealPlan.meals!["thursday"][meal.name]}
+<<<<<<< HEAD
                 mealInfo={{ day: "thursday", mealTime: meal.name }}
+=======
+                mealInfo={{day: "thursday", mealTime: meal.name}}
+>>>>>>> feature/meal-plan-v2
                 isDialog
               />
             ))}
@@ -388,7 +459,11 @@ const WeeklyMealPlanGridView = ({
                 key={idx}
                 idx={idx}
                 meal={mealPlan.meals!["friday"][meal.name]}
+<<<<<<< HEAD
                 mealInfo={{ day: "friday", mealTime: meal.name }}
+=======
+                mealInfo={{day: "friday", mealTime: meal.name}}
+>>>>>>> feature/meal-plan-v2
                 isDialog
               />
             ))}
@@ -401,7 +476,11 @@ const WeeklyMealPlanGridView = ({
                 key={idx}
                 idx={idx}
                 meal={mealPlan.meals!["saturday"][meal.name]}
+<<<<<<< HEAD
                 mealInfo={{ day: "saturday", mealTime: meal.name }}
+=======
+                mealInfo={{day: "saturday", mealTime: meal.name}}
+>>>>>>> feature/meal-plan-v2
                 isDialog
               />
             ))}
@@ -414,7 +493,11 @@ const WeeklyMealPlanGridView = ({
                 key={idx}
                 idx={idx}
                 meal={mealPlan.meals!["sunday"][meal.name]}
+<<<<<<< HEAD
                 mealInfo={{ day: "sunday", mealTime: meal.name }}
+=======
+                mealInfo={{day: "sunday", mealTime: meal.name}}
+>>>>>>> feature/meal-plan-v2
                 isDialog
               />
             ))}
@@ -426,6 +509,11 @@ const WeeklyMealPlanGridView = ({
 
 export default NewMeal;
 
+<<<<<<< HEAD
+=======
+
+
+>>>>>>> feature/meal-plan-v2
 const RenderMealItem = ({
   idx,
   meal,
