@@ -1,4 +1,3 @@
-import type { MealPlans } from "@/types";
 import type {
   IndividualMealType,
   MealPlanType,
@@ -16,7 +15,6 @@ type NewMealDetail =
   | "status";
 
 interface MealState {
-  meals: MealPlans[];
   newMeal: Partial<MealPlanType>;
   addMealTime: ({ name, time }: MealTimeType) => void;
   updateMealItem: (
@@ -28,6 +26,7 @@ interface MealState {
   updateMealTime: (id: string, name: string, time: string) => void;
   handleRearrangeMealTime: (mealTimes: MealTimeType[]) => void;
   updateNewMealDetail: (key: NewMealDetail, value: string) => void;
+  updateIndividualManualCheckList: (id: string | number, done: boolean) => void;
 }
 
 const initialMealsStateWeekly = {
@@ -389,7 +388,6 @@ const initialMealsStateDaily = {
 };
 
 export const useMealStore = create<MealState>()((set) => ({
-  meals: [],
   newMeal: {
     title: "",
     description: "",
@@ -397,6 +395,15 @@ export const useMealStore = create<MealState>()((set) => ({
     templateId: "",
     category: "all",
     meals: initialMealsStateWeekly,
+    manualCheckList: {
+      stage: "SELF",
+      status: "pending",
+      review: { by: "SELF", comments: "", timestamp: new Date() },
+      checkLists: [
+        { id: 1, label: "Spelling Errors", done: false, priority: 0 },
+        { id: 2, label: "Portion Size defined for all items", done: false },
+      ],
+    },
     durations: {
       start: new Date(),
       end: new Date(),
@@ -529,5 +536,23 @@ export const useMealStore = create<MealState>()((set) => ({
         [key]: value,
       },
     }));
+  },
+  updateIndividualManualCheckList(id, done) {
+    set((state) => {
+
+      // const checklist = state.newMeal.manualCheckList?.checkLists.map(item => id === item.id ? {}))
+
+      const newMeal = {
+        ...state.newMeal!,
+        manualCheckList: {
+          ...state.newMeal.manualCheckList!,
+          checkLists: state.newMeal.manualCheckList!.checkLists.map((item) =>
+            id === item.id ? { ...item, done } : { ...item }
+          ),
+        },
+      };
+
+      return { newMeal };
+    });
   },
 }));

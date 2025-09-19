@@ -1,7 +1,14 @@
-import { useNewMealItemDialog, type MealInfoType } from "@/components/meal-dialog";
+import ManualChecklist from "@/components/CheckListSteps/ManualChecklist";
+import {
+  useNewMealItemDialog,
+  type MealInfoType,
+} from "@/components/meal-dialog";
+import MealCheckListPopover from "@/components/meals/components/MealCheckListPopover";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
+import { allCheckPassed } from "@/lib/cheklists";
 import { cn, getStatusColor, getTimeColor, replaceSymbol } from "@/lib/utils";
 import { useMealStore } from "@/store/meal.store";
 import type { IndividualMealType, MealPlanType } from "@/types/meal";
@@ -11,30 +18,61 @@ import { toast } from "sonner";
 
 const NewMeal = () => {
   const { newMeal } = useMealStore();
+  const [isManualCheckListDialog, setIsManualCheckListDialog] = useState(false);
+
   console.log("NewMeal: ", newMeal);
+
+  function handleCreateNewMeal(meals: MealPlanType) {
+    if (!allCheckPassed(meals.manualCheckList)) {
+      setIsManualCheckListDialog(true);
+    } else {
+      console.log("handleCreateNeMeal: ", meals);
+      toast.success("Meal Created.")
+    }
+  }
+
   return (
     <div className="h-full w-full flex flex-col rounded-md justify-center items-center p-2">
+      <ManualChecklist
+        open={isManualCheckListDialog}
+        checkListData={newMeal.manualCheckList!}
+        onOpenChange={open => setIsManualCheckListDialog(open)}
+      />
       <Tabs defaultValue="grid" className="h-full w-full">
-        <div className="flex justify-between items-center h-fit w-full py-2">
-          <div className="flex gap-2 items-center justify-center">
-            <h1 className="text-base md:text-xl font-semibold">Meal Plan</h1>
-            <div
-              className={cn(
-                "inline-flex items-center gap-1 px-2 py-1 rounded-full text-sm font-medium",
-                getStatusColor(newMeal?.status!)
-              )}
-            >
-              {newMeal.status}
+        <div className="flex flex-col md:flex-row gap-4 md:gap-0 justify-between items-center h-fit w-full py-2">
+          <div className="flex gap-2 justify-between md:justify-center items-center w-full md:w-auto">
+            <div className="flex justify-center items-center gap-2">
+              <h1 className="text-base md:text-xl font-semibold">Meal Plan</h1>
+              <div
+                className={cn(
+                  "inline-flex items-center gap-1 px-2 py-1 rounded-full text-sm font-medium",
+                  getStatusColor(newMeal?.status!)
+                )}
+              >
+                {newMeal.status}
+              </div>
             </div>
+            <MealCheckListPopover
+              checkList={newMeal.manualCheckList}
+              className="ml-4"
+            />
           </div>
-          <TabsList>
-            <TabsTrigger className="min-w-[4rem]" value="grid">
-              Grid
-            </TabsTrigger>
-            <TabsTrigger className="min-w-[4rem]" value="table">
-              Table
-            </TabsTrigger>
-          </TabsList>
+          <div className="flex gap-2 justify-between md:justify-center items-center w-full md:w-auto">
+            <Button
+              variant="default"
+              onClick={() => handleCreateNewMeal(newMeal as MealPlanType)}
+            >
+              Create
+            </Button>
+            <TabsList>
+              <TabsTrigger className="min-w-[4rem]" value="grid">
+                Grid
+              </TabsTrigger>
+              <TabsTrigger className="min-w-[4rem]" value="table">
+                Table
+              </TabsTrigger>
+            </TabsList>
+          </div>
         </div>
         <TabsContent value="grid" className="">
           <div className="flex-1 bg-accent w-full h-full rounded-md overflow-hidden p-4">
@@ -174,7 +212,7 @@ const DailyMealPlanGridView = ({
                 key={idx}
                 idx={idx}
                 meal={mealPlan.meals!["today"][meal.name]}
-                mealInfo={{day: "today", mealTime: meal.name}}
+                mealInfo={{ day: "today", mealTime: meal.name }}
                 isDialog
               />
             ))}
@@ -189,7 +227,7 @@ const WeeklyMealPlanGridView = ({
 }: {
   mealPlan: Partial<MealPlanType>;
 }) => {
-  const { updateNewMealDetail } = useMealStore()
+  const { updateNewMealDetail } = useMealStore();
   const [title, setTitle] = useState(mealPlan.title || "");
   const [description, setDescription] = useState(mealPlan.description || "");
 
@@ -200,7 +238,7 @@ const WeeklyMealPlanGridView = ({
 
   const colCount = 8;
 
-  console.log("WeeklyMealPlanGridView: ", {mealPlan});
+  console.log("WeeklyMealPlanGridView: ", { mealPlan });
   return (
     <div className="w-full h-full">
       <div className="flex flex-col gap-0 pb-2">
@@ -224,7 +262,7 @@ const WeeklyMealPlanGridView = ({
             className="text-lg font-semibold max-w-[12rem]"
             onKeyDown={(e) => {
               if (e.key === "Enter") {
-                updateNewMealDetail("title", title)
+                updateNewMealDetail("title", title);
                 setUdpateState((prev) => ({ ...prev, editTitle: false }));
               }
             }}
@@ -249,7 +287,7 @@ const WeeklyMealPlanGridView = ({
             className="text-lg font-semibold max-w-[32rem]"
             onKeyDown={(e) => {
               if (e.key === "Enter" && e.ctrlKey) {
-                updateNewMealDetail("description", description)
+                updateNewMealDetail("description", description);
                 setUdpateState((prev) => ({ ...prev, editDescription: false }));
               }
             }}
@@ -297,7 +335,7 @@ const WeeklyMealPlanGridView = ({
                 key={idx}
                 idx={idx}
                 meal={mealPlan.meals!["monday"][meal.name]}
-                mealInfo={{day: "monday", mealTime: meal.name}}
+                mealInfo={{ day: "monday", mealTime: meal.name }}
                 isDialog
               />
             ))}
@@ -310,7 +348,7 @@ const WeeklyMealPlanGridView = ({
                 key={idx}
                 idx={idx}
                 meal={mealPlan.meals!["tuesday"][meal.name]}
-                mealInfo={{day: "tuesday", mealTime: meal.name}}
+                mealInfo={{ day: "tuesday", mealTime: meal.name }}
                 isDialog
               />
             ))}
@@ -323,7 +361,7 @@ const WeeklyMealPlanGridView = ({
                 key={idx}
                 idx={idx}
                 meal={mealPlan.meals!["wednesday"][meal.name]}
-                mealInfo={{day: "wednesday", mealTime: meal.name}}
+                mealInfo={{ day: "wednesday", mealTime: meal.name }}
                 isDialog
               />
             ))}
@@ -336,7 +374,7 @@ const WeeklyMealPlanGridView = ({
                 key={idx}
                 idx={idx}
                 meal={mealPlan.meals!["thursday"][meal.name]}
-                mealInfo={{day: "thursday", mealTime: meal.name}}
+                mealInfo={{ day: "thursday", mealTime: meal.name }}
                 isDialog
               />
             ))}
@@ -349,7 +387,7 @@ const WeeklyMealPlanGridView = ({
                 key={idx}
                 idx={idx}
                 meal={mealPlan.meals!["friday"][meal.name]}
-                mealInfo={{day: "friday", mealTime: meal.name}}
+                mealInfo={{ day: "friday", mealTime: meal.name }}
                 isDialog
               />
             ))}
@@ -362,7 +400,7 @@ const WeeklyMealPlanGridView = ({
                 key={idx}
                 idx={idx}
                 meal={mealPlan.meals!["saturday"][meal.name]}
-                mealInfo={{day: "saturday", mealTime: meal.name}}
+                mealInfo={{ day: "saturday", mealTime: meal.name }}
                 isDialog
               />
             ))}
@@ -375,7 +413,7 @@ const WeeklyMealPlanGridView = ({
                 key={idx}
                 idx={idx}
                 meal={mealPlan.meals!["sunday"][meal.name]}
-                mealInfo={{day: "sunday", mealTime: meal.name}}
+                mealInfo={{ day: "sunday", mealTime: meal.name }}
                 isDialog
               />
             ))}
@@ -386,8 +424,6 @@ const WeeklyMealPlanGridView = ({
 };
 
 export default NewMeal;
-
-
 
 const RenderMealItem = ({
   idx,

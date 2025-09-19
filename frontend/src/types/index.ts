@@ -1,3 +1,5 @@
+import type { DailyMealPlanType } from "./meal";
+
 export type RoleType = "admin" | "client" | "team";
 
 export type MealDetail = {
@@ -27,7 +29,10 @@ export type DietPlan = {
 
 export interface MealPlans {
   id: string;
-  meals: DietPlan;
+  meals: {
+      // Keys can be 1, 2, 3, 4 representing days or the date representing the exact date or the Days in Words like Monday, Tuesday, Wednesday, Thursday, ...etc.
+      [key: string]: DailyMealPlanType;
+    };
   createdBy: string;
   clientId: string;
 

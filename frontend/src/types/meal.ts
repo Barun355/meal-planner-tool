@@ -19,17 +19,18 @@ export type MealTimeType = {
 
 export type MealDurationType = "daily" | "weekly" | "custom";
 
-export type CheckListType = {
-  id: string;
+export type CheckListDataType = {
+  id: string | number;
   label: string; // CheckList Text
-  passed: boolean; // Is CheckList passed
+  done: boolean; // Is CheckList passed,
+  priority?: number; // Render checks in priority.
 };
 
 export type CheckListStatusType = "started" | "pending" | "passed" | "rejected";
-export type MealStatusType = "draft" | "published" | "unpublished";
+export type MealStatusType = "draft" | "review" | "published" | "unpublished";
 
-export type ManualCheckListType = {
-  checkLists: CheckListType[];
+export type CheckListType = {
+  checkLists: CheckListDataType[];
   status: CheckListStatusType;
   review: {
     by: "SELF" | string;
@@ -47,7 +48,7 @@ export type MealPlanType = {
   description: string;
 
   meals: {
-    // Day keys can be 1, 2, 3, 4 representing days or the date representing the exact date or the Days in Words like Monday, Tuesday, Wednesday, Thursday, ...etc.
+    // Keys can be 1, 2, 3, 4 representing days or the date representing the exact date or the Days in Words like Monday, Tuesday, Wednesday, Thursday, ...etc.
     [key: string]: DailyMealPlanType;
   };
 
@@ -59,7 +60,7 @@ export type MealPlanType = {
     type: MealDurationType;
   };
 
-  manualCheckList: [ManualCheckListType, ManualCheckListType];
+  manualCheckList: CheckListType;
 
   createdBy: string;
   clientId: string;
