@@ -1,4 +1,4 @@
-# SIA Health Meal Planner Tool
+## SIA Health Meal Planner Tool
 
 ## Overview
 
