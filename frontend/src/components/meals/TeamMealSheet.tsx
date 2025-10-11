@@ -124,7 +124,6 @@ const TeamMealSheet = () => {
                 <FormLabel>Range</FormLabel>
                 <Input
                   value={field.value}
-                  defaultValue={form.getValues("range")}
                   onChange={field.onChange}
                 />
                 <FormDescription>Please enter the Sheet Range.</FormDescription>
