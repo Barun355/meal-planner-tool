@@ -13,22 +13,28 @@ import { cn, getStatusColor, getTimeColor, replaceSymbol } from "@/lib/utils";
 import { useMealStore } from "@/store/meal.store";
 import type { IndividualMealType, MealPlanType } from "@/types/meal";
 import { Clock, Plus } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
 const NewMeal = () => {
   const { newMeal } = useMealStore();
   const [isManualCheckListDialog, setIsManualCheckListDialog] = useState(false);
 
+  const isAllCheckListPassed = useMemo(
+    () => (meals: MealPlanType) => {
+      if (allCheckPassed(meals.manualCheckList)) {
+        return true;
+      }
+      return false;
+    },
+    [newMeal.manualCheckList]
+  );
+
   console.log("NewMeal: ", newMeal);
 
   function handleCreateNewMeal(meals: MealPlanType) {
-    if (!allCheckPassed(meals.manualCheckList)) {
-      setIsManualCheckListDialog(true);
-    } else {
-      console.log("handleCreateNeMeal: ", meals);
-      toast.success("Meal Created.")
-    }
+    console.log("handleCreateNeMeal: ", meals);
+    toast.success("Meal Created.");
   }
 
   return (
@@ -36,7 +42,7 @@ const NewMeal = () => {
       <ManualChecklist
         open={isManualCheckListDialog}
         checkListData={newMeal.manualCheckList!}
-        onOpenChange={open => setIsManualCheckListDialog(open)}
+        onOpenChange={(open) => setIsManualCheckListDialog(open)}
       />
       <Tabs defaultValue="grid" className="h-full w-full">
         <div className="flex flex-col md:flex-row gap-4 md:gap-0 justify-between items-center h-fit w-full py-2">
@@ -58,12 +64,21 @@ const NewMeal = () => {
             />
           </div>
           <div className="flex gap-2 justify-between md:justify-center items-center w-full md:w-auto">
-            <Button
-              variant="default"
-              onClick={() => handleCreateNewMeal(newMeal as MealPlanType)}
-            >
-              Create
-            </Button>
+            {!isAllCheckListPassed(newMeal as MealPlanType) ? (
+              <Button 
+                variant={"default"}
+                onClick={() => setIsManualCheckListDialog(true)}
+              >
+                Verify
+              </Button>
+            ) : (
+              <Button
+                variant="default"
+                onClick={() => handleCreateNewMeal(newMeal as MealPlanType)}
+              >
+                Create
+              </Button>
+            )}
             <TabsList>
               <TabsTrigger className="min-w-[4rem]" value="grid">
                 Grid

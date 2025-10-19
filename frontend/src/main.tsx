@@ -15,7 +15,7 @@ import RenderMealTemplate from "./pages/Dashboard/render-meal-template.tsx";
 import Meals from "./pages/Dashboard/meals/index.tsx";
 import MealLayout from "./pages/Dashboard/meals/meal-layout.tsx";
 import NewMeal from "./pages/Dashboard/meals/new-meal.tsx";
-import MealTemplate from "./pages/Dashboard/meals/meal-template.tsx";
+import MealTemplate from "./pages/Dashboard/meals/meal-template";
 import NewMealItemDialogContextProvider from "./components/meal-dialog.tsx";
 import { NewMealItemDialog } from "./components/meals/components/NewMealItemDialog.tsx";
 

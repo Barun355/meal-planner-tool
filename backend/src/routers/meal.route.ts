@@ -8,8 +8,19 @@ import { authorize } from "../middleware/auth.middleware";
 
 const router = Router();
 
+// Create a new meal plan from Google Sheet Service. (Legacy) => This routes is used by the v0 of the meal planner tool.
 router.post("/new-sheet", async (req, res) => {
-  const { sheetId, range, clientId } = req.body;
+  const {
+    sheetId,
+    range,
+    clientId,
+    title,
+    description,
+    mealTime,
+    durations,
+    manualCheckList,
+    category,
+  } = req.body;
 
   if (!sheetId && !range) {
     throw new Error("Sheet ID and range are required.");
@@ -28,6 +39,13 @@ router.post("/new-sheet", async (req, res) => {
         createdBy: userId as any,
         clientId,
         meals: JSON.stringify(meals),
+        title: title || "",
+        durations: durations || "",
+        description: description || "",
+        manualCheckList: manualCheckList || {},
+        mealTime: mealTime || [],
+        category: category || "general",
+        status: "DRAFT",
       },
     });
 
@@ -55,9 +73,18 @@ router.post("/new-sheet", async (req, res) => {
   return;
 });
 
+// Create a new meal plan from diet images using gemini service
 router.post("/new", async (req, res) => {
   const dietImages = req.files as Express.Multer.File[];
-  const { clientId } = req.body;
+  const {
+    clientId,
+    title,
+    description,
+    mealTime,
+    durations,
+    manualCheckList,
+    category,
+  } = req.body;
 
   console.log(dietImages, clientId);
 
@@ -86,6 +113,13 @@ router.post("/new", async (req, res) => {
           createdBy: userId as any,
           clientId,
           meals: JSON.stringify(response),
+          title: title || "",
+          durations: durations || "",
+          description: description || "",
+          manualCheckList: manualCheckList || {},
+          mealTime: mealTime || [],
+          category: category || "general",
+          status: "DRAFT",
         },
       });
 
@@ -194,5 +228,103 @@ router.post(
     }
   }
 );
+
+/**
+ * From here define new routes for the v1 of the tools for:
+ * 1. Creating new meal plan.
+ * 2. Updating the existing meal plan
+ * 3. Creating new template from the existing meal plan.
+ * 4. updating the status of the meal plan.
+ * 5. AI integration for doing automatic checks
+ * 6. Either approve or reject meal plan on the basis of final manual review from the dietations after passing all the automation checklists.
+ * 7. Changing the status of the meal, manual or automation checks.
+ */
+
+
+router.post("/verify", async () => {
+  /**
+   * This route will automatically save the meal plan into the database then,
+   * Verify the meal plan based on the checklist provided in the meal payload.
+   * 
+   * Conditions:
+   * 
+   * If client ID is provided:
+   * 1. Simple save the meal with client id
+   * 
+   * If no client ID is provided:
+   * 1. Either create new table for the meal plan without client id (Archive Meal Plan or something like that) or just verify the check list using ai and then save it into existing meal plan table without client ID and show all the meal plan without client id in archive page in frontend (Not exist yet.) 
+   * 
+   * If all the checklist are passed:
+   * 1. Update the database and return the updated checklist
+   * 2. Change the status of the meal plan from 'draft' -> 'review'
+   * 
+   * If all checklist failed or partial checklist failed:
+   * 1. Update the database and return the updated checklist with the problem in each checklist which have error the below formate.
+   * [ 
+   *  {
+   *    id: '',
+   *    label: 'checklist failed',
+   *    priority: '',
+   *    done: false,
+   *    error: 'error in user readable formate (Single Line Statement)'
+   *  },
+   *  {
+   *    id: '',
+   *    label: 'checklist failed',
+   *    priority: '',
+   *    done: false,
+   *    error: 'error in user readable formate (Single Line Statement)'
+   *  },
+   * {
+   *    id: '',
+   *    label: 'checklist passed',
+   *    priority: '',
+   *    done: false,
+   *    error: null
+   *  },
+   * ]
+   * 2. Don't change the status just save the update checklist into the database.
+   * 
+   * 
+   */
+})
+
+router.post("/review", async () => {
+  /**
+   * 1. The meal plan created in the verify stage will be reviewed by the peers(Other Dietians).
+   * 2. The peer member should already have account into the tool (should check from our database)
+   * 3. The input will either be success verified or rejected (with feedback)
+   * 4. If verified sucess then update the status of the meal plan from review to publish so that it can be shared with the clients via downloading images and if verified failed the save the review as well in the database (Can create the new table for storing the review data like who gives the review, when it was given, and other details)
+   */
+})
+
+router.post("/meal-to-template", async () => {
+  /**
+   * Route for creating the meal template from the existing meal already created.
+   * 1.User will select the action button "Create Template" in the meal page.
+   * 2. An api request will be made to this end point with the id of the meal plan with title and description.
+   * 3. Save the new template in the template database with default values and updating the title & descrpition
+   * 4. Then user can update this newly create template from the existing meal plan from the template page in dashboard.
+   */
+})
+
+//  Take a reference that how it is done there (/frontend/src/store/meal-store.ts)
+router.put("/:meal-id", async () => {
+  /**
+   * Update multiple parts of the existing meal plans execpt meals & meal time
+   */
+})
+
+router.put("/:meal-id/meal", async () => {
+  /**
+   * Update meals of the existing meal plans
+   */
+})
+
+router.put("/:meal-id/meal-times", async () => {
+  /**
+   * Update meal time of the existing meal plans
+   */
+})
 
 export default router;

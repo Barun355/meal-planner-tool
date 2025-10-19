@@ -86,17 +86,23 @@ model MealTemplate {
 
 enum MealStatus {
   DRAFT
+  REVIEW
   PUBLISHED
   UNPUBLISHED
+}
+enum MealDuration {
+  DAILY
+  WEEKLY
+  CUSTOM
 }
 
 model MealPlans {
   id              String @id @default(uuid())
   meals           Json
-  title           String
+  title           String?
   mealTime        Json
-  durations       Json
-  description     String
+  durations       MealDuration
+  description     String?
   manualCheckList Json
 
   createdBy  String

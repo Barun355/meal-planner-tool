@@ -59,6 +59,7 @@ app.use("/api/v1/test", (_, res) => {
 
 // Route imports
 import mealRoute from "./routers/meal.route";
+import mealTemplateRoute from "./routers/meal-template.route"
 import clientRoute from "./routers/client.route";
 import teamRoute from "./routers/team.route";
 import userRoute from "./routers/user.route";
@@ -74,48 +75,33 @@ app.use(
   mealRoute
 );
 
+// TODO: Meal Template route
+app.use(
+  "/api/v1/mea-template",
+  clerkMiddleware(),
+  authorize(['admin', 'team']),
+  mealTemplateRoute
+)
 
-// v1
-// app.use("/api/v1/client", clerkMiddleware(), clientRoute);
-
-// app.use(
-//   "/api/v1/team",
-//   clerkMiddleware(),
-//   authorize(["admin", "team"]),
-//   teamRoute
-// );
-
-// app.use("/api/v1/user", clerkMiddleware(), authorize(["admin"]), userRoute);
-
-// app.use(
-//   "/api/v1/feature-flag",
-//   clerkMiddleware(),
-//   authorize(["admin", "team"]),
-//   featureFlagRoute
-// );
-
-// app.use("/api/v1/quiz", quizRoute);
-
-// v2
-app.use("/api/v2/client", clerkMiddleware(), clientRoute);
+app.use("/api/v1/client", clerkMiddleware(), clientRoute);
 
 app.use(
-  "/api/v2/team",
+  "/api/v1/team",
   clerkMiddleware(),
   authorize(["admin", "team"]),
   teamRoute
 );
 
-app.use("/api/v2/user", clerkMiddleware(), authorize(["admin"]), userRoute);
+app.use("/api/v1/user", clerkMiddleware(), authorize(["admin"]), userRoute);
 
 app.use(
-  "/api/v2/feature-flag",
+  "/api/v1/feature-flag",
   clerkMiddleware(),
   authorize(["admin", "team"]),
   featureFlagRoute
 );
 
-app.use("/api/v2/quiz", quizRoute);
+app.use("/api/v1/quiz", quizRoute);
 
 
 // serving ther server on PORT
