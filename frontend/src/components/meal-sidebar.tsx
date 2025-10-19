@@ -21,6 +21,7 @@ import MealTime from "./meal-sidebar/meal/MealTime";
 import { useMealStore } from "@/store/meal.store";
 import { toast } from "sonner";
 import { templateList } from "@/lib/constant";
+import { Badge } from "./ui/badge";
 
 const MealSidebar = ({ open }: { open: boolean }) => {
   const { newMeal, updateNewMealDetail, updateMealDurationType } = useMealStore();
@@ -28,6 +29,11 @@ const MealSidebar = ({ open }: { open: boolean }) => {
   const [duration, setDuration] = useState<MealDurationType>(
     newMeal.durations?.type || "daily"
   );
+
+  const filteredTemplates =
+    !newMeal.category || newMeal.category === "all"
+      ? templateList
+      : templateList.filter((t) => t.category === newMeal.category);
 
   function handleUpdateTemplateList(templateId: string) {
     updateNewMealDetail("templateId", templateId);
@@ -137,16 +143,23 @@ const MealSidebar = ({ open }: { open: boolean }) => {
             </ScrollArea>
           </SelectContent>
         </Select>
-        <ScrollArea className="w-full h-96 overflow-y-auto rounded-md border px-2 py-1 flex flex-col gap-2 mt-1">
-          {templateList.length > 0 &&
-            templateList.map((item) => (
-              <div
-                className="flex flex-col h-32 w-full justify-center items-center bg-accent text-accent-foreground rounded-md px-4 mt-2"
-                key={item.id}
-              >
-                {item.name}
+        <ScrollArea className="w-full h-96 overflow-y-auto rounded-md border p-2 flex flex-col gap-2 mt-1">
+          <div className="flex flex-col gap-2">
+            {filteredTemplates.length > 0 ? (
+              filteredTemplates.map((item) => (
+                <SidebarTemplateCard
+                  key={item.id}
+                  template={item}
+                  isSelected={newMeal.templateId === item.id}
+                  onClick={() => updateNewMealDetail("templateId", item.id)}
+                />
+              ))
+            ) : (
+              <div className="text-center text-sm text-muted-foreground py-4">
+                No templates found.
               </div>
-            ))}
+            )}
+          </div>
         </ScrollArea>
       </div>
 
@@ -158,3 +171,38 @@ const MealSidebar = ({ open }: { open: boolean }) => {
 };
 
 export default MealSidebar;
+
+
+interface SidebarTemplateCardProps {
+  template: (typeof templateList)[0];
+  isSelected: boolean;
+  onClick: () => void;
+}
+
+const SidebarTemplateCard = ({
+  template,
+  isSelected,
+  onClick,
+}: SidebarTemplateCardProps) => {
+  return (
+    <button
+      onClick={onClick}
+      className={cn(
+        "w-64 h-32 text-left p-3 border rounded-lg transition-colors flex flex-col gap-2",
+        isSelected
+          ? "border-primary bg-primary/10"
+          : "border-border hover:border-foreground/20"
+      )}
+    >
+      <div className="flex flex-col justify-between items-start gap-3">
+        <h3 className="font-semibold text-sm">{template.name}</h3>
+        <Badge variant={isSelected ? "default" : "secondary"}>
+          {template.category}
+        </Badge>
+      </div>
+      <p className="text-xs text-muted-foreground line-clamp-2">
+        {template.remarks}
+      </p>
+    </button>
+  );
+};
