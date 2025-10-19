@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { getDetailsFromImage } from "../service/gemini";
+import { getDetailsFromImage, verifyMealPlanWithAI } from "../service/gemini";
 import { DietPlan, RoleType } from "../types";
 import { prisma } from "../db";
 import { clerkClient, clerkMiddleware, getAuth } from "@clerk/express";
@@ -240,27 +240,26 @@ router.post(
  * 7. Changing the status of the meal, manual or automation checks.
  */
 
-
 router.post("/verify", async () => {
   /**
    * This route will automatically save the meal plan into the database then,
    * Verify the meal plan based on the checklist provided in the meal payload.
-   * 
+   *
    * Conditions:
-   * 
+   *
    * If client ID is provided:
    * 1. Simple save the meal with client id
-   * 
+   *
    * If no client ID is provided:
-   * 1. Either create new table for the meal plan without client id (Archive Meal Plan or something like that) or just verify the check list using ai and then save it into existing meal plan table without client ID and show all the meal plan without client id in archive page in frontend (Not exist yet.) 
-   * 
+   * 1. Either create new table for the meal plan without client id (Archive Meal Plan or something like that) or just verify the check list using ai and then save it into existing meal plan table without client ID and show all the meal plan without client id in archive page in frontend (Not exist yet.)
+   *
    * If all the checklist are passed:
    * 1. Update the database and return the updated checklist
    * 2. Change the status of the meal plan from 'draft' -> 'review'
-   * 
+   *
    * If all checklist failed or partial checklist failed:
    * 1. Update the database and return the updated checklist with the problem in each checklist which have error the below formate.
-   * [ 
+   * [
    *  {
    *    id: '',
    *    label: 'checklist failed',
@@ -284,10 +283,64 @@ router.post("/verify", async () => {
    *  },
    * ]
    * 2. Don't change the status just save the update checklist into the database.
-   * 
-   * 
+   *
+   *
    */
-})
+  try {
+    const { userId } = getAuth(req);
+    const { mealPlanPayload, checklist } = req.body;
+
+    if (!userId) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+
+    if (!mealPlanPayload || !checklist) {
+      return res.status(400).json({ error: "Missing meal plan or checklist data." });
+    }
+
+    // 1. Save the initial meal plan
+    const newMealPlan = await prisma.mealPlans.create({
+      data: {
+        ...mealPlanPayload,
+        createdBy: userId,
+        status: 'DRAFT',
+        manualCheckList: checklist,
+      },
+    });
+
+    // 2. Verify with AI
+    // TODO: Implement verifyMealPlan in /src/service/gemini folder
+    const updatedChecklist = await verifyMealPlanWithAI(
+      JSON.parse(newMealPlan.meals as string),
+      checklist
+    );
+
+    // 3. Check results and update status
+    const allPassed = updatedChecklist.every((item: any) => item.done);
+    const newStatus = allPassed ? 'REVIEW' : 'DRAFT';
+
+    const finalMealPlan = await prisma.mealPlans.update({
+      where: { id: newMealPlan.id },
+      data: {
+        status: newStatus,
+        manualCheckList: updatedChecklist,
+      },
+    });
+
+    res.json({
+      data: finalMealPlan,
+      message: "Verification complete.",
+      error: null,
+    });
+  } catch (error) {
+    console.error("Verification failed:", error);
+    res.status(500).json({
+      data: null,
+      message: "Server error during verification.",
+      error: error instanceof Error ? error.message : "Unknown error",
+    });
+  }
+});
 
 router.post("/review", async () => {
   /**
@@ -296,7 +349,57 @@ router.post("/review", async () => {
    * 3. The input will either be success verified or rejected (with feedback)
    * 4. If verified sucess then update the status of the meal plan from review to publish so that it can be shared with the clients via downloading images and if verified failed the save the review as well in the database (Can create the new table for storing the review data like who gives the review, when it was given, and other details)
    */
-})
+  try {
+    const { userId } = getAuth(req);
+    const { mealId, status, feedback } = req.body; // status: 'APPROVED' | 'REJECTED'
+
+    if (!userId) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+
+    const mealPlan = await prisma.mealPlans.findUnique({ where: { id: mealId } });
+
+    if (!mealPlan) {
+      return res.status(404).json({ error: "Meal plan not found." });
+    }
+    if (mealPlan.status !== 'REVIEW') {
+      return res.status(400).json({ error: "This meal plan is not ready for review." });
+    }
+    if (mealPlan.createdBy === userId) {
+      return res.status(403).json({ error: "You cannot review your own meal plan." });
+    }
+
+    // Update meal plan status based on review
+    const newStatus = status === 'APPROVED' ? 'PUBLISHED' : 'DRAFT';
+    const updatedMealPlan = await prisma.mealPlans.update({
+      where: { id: mealId },
+      data: { status: newStatus },
+    });
+
+    // Optional: Save the review action to a separate table
+    // await prisma.review.create({
+    //   data: {
+    //     mealPlanId: mealId,
+    *     reviewerId: userId,
+    *     status,
+    *     feedback: feedback || null,
+    //   },
+    // });
+
+    res.json({
+      data: updatedMealPlan,
+      message: `Meal plan has been ${status.toLowerCase()}.`,
+      error: null,
+    });
+  } catch (error) {
+    console.error("Review failed:", error);
+    res.status(500).json({
+      data: null,
+      message: "Server error during review.",
+      error: error instanceof Error ? error.message : "Unknown error",
+    });
+  }
+});
 
 router.post("/meal-to-template", async () => {
   /**
@@ -306,25 +409,151 @@ router.post("/meal-to-template", async () => {
    * 3. Save the new template in the template database with default values and updating the title & descrpition
    * 4. Then user can update this newly create template from the existing meal plan from the template page in dashboard.
    */
-})
+  try {
+    const { userId } = getAuth(req);
+    const { mealId, title, description, category } = req.body;
+
+    if (!userId) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+
+    const mealPlan = await prisma.mealPlans.findUnique({
+      where: { id: mealId },
+    });
+
+    if (!mealPlan) {
+      return res.status(404).json({ error: "Meal plan not found." });
+    }
+
+    const newTemplate = await prisma.mealTemplate.create({
+      data: {
+        name: title,
+        description: description,
+        category: category || mealPlan.category,
+        meals: mealPlan.meals,
+        mealTime: mealPlan.mealTime,
+        createdBy: userId,
+      },
+    });
+
+    res.status(201).json({
+      data: newTemplate,
+      message: "Template created successfully.",
+      error: null,
+    });
+  } catch (error) {
+    console.error("Failed to create template:", error);
+    res.status(500).json({
+      data: null,
+      message: "Server error while creating template.",
+      error: error instanceof Error ? error.message : "Unknown error",
+    });
+  }
+});
 
 //  Take a reference that how it is done there (/frontend/src/store/meal-store.ts)
 router.put("/:meal-id", async () => {
   /**
    * Update multiple parts of the existing meal plans execpt meals & meal time
    */
-})
+  try {
+    const { mealId } = req.params;
+    const { title, description, durations, manualCheckList, category, status } =
+      req.body;
+
+    const updatedMealPlan = await prisma.mealPlans.update({
+      where: { id: mealId },
+      data: {
+        title,
+        description,
+        durations,
+        manualCheckList,
+        category,
+        status,
+      },
+    });
+
+    res.json({
+      data: updatedMealPlan,
+      message: "Meal plan details updated successfully.",
+      error: null,
+    });
+  } catch (error) {
+    console.error("Failed to update meal plan:", error);
+    res.status(500).json({
+      data: null,
+      message: "Server error while updating meal plan.",
+      error: error instanceof Error ? error.message : "Unknown error",
+    });
+  }
+});
 
 router.put("/:meal-id/meal", async () => {
   /**
    * Update meals of the existing meal plans
    */
-})
+  try {
+    const { mealId } = req.params;
+    const { meals } = req.body;
 
-router.put("/:meal-id/meal-times", async () => {
+    if (!meals) {
+      return res.status(400).json({ error: "Meals data is required." });
+    }
+
+    const updatedMealPlan = await prisma.mealPlans.update({
+      where: { id: mealId },
+      data: {
+        meals: JSON.stringify(meals),
+      },
+    });
+
+    res.json({
+      data: updatedMealPlan,
+      message: "Meals updated successfully.",
+      error: null,
+    });
+  } catch (error) {
+    console.error("Failed to update meals:", error);
+    res.status(500).json({
+      data: null,
+      message: "Server error while updating meals.",
+      error: error instanceof Error ? error.message : "Unknown error",
+    });
+  }
+});
+
+router.put("/:mealId/meal-times", async () => {
   /**
    * Update meal time of the existing meal plans
    */
-})
+  try {
+    const { mealId } = req.params;
+    const { mealTime } = req.body;
+
+    if (!mealTime) {
+      return res.status(400).json({ error: "Meal time data is required." });
+    }
+
+    const updatedMealPlan = await prisma.mealPlans.update({
+      where: { id: mealId },
+      data: {
+        mealTime,
+      },
+    });
+
+    res.json({
+      data: updatedMealPlan,
+      message: "Meal times updated successfully.",
+      error: null,
+    });
+  } catch (error) {
+    console.error("Failed to update meal times:", error);
+    res.status(500).json({
+      data: null,
+      message: "Server error while updating meal times.",
+      error: error instanceof Error ? error.message : "Unknown error",
+    });
+  }
+});
 
 export default router;

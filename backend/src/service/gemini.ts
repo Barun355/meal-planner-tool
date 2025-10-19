@@ -154,7 +154,7 @@ const dietPlanSchema = {
   description: "A collection of daily diet plans, keyed by day number.",
 };
 
-const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY as string;
 
 if (!GEMINI_API_KEY) {
   throw new Error("GEMINI_API_KEY is not set in the environment variables.");
@@ -220,3 +220,73 @@ function fileToGenerativePart(filePath: string, mimeType: string) {
     },
   };
 }
+
+
+export const verifyMealPlanWithAI = async (
+  mealPlan: DietPlan,
+  checklist: CheckList[]
+): Promise<CheckList[]> => {
+  const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
+  const model = genAI.getGenerativeModel({ model: "gemini-pro" });
+
+  const verificationPromises = checklist.map(async (item) => {
+    const prompt = `
+      You are an expert dietitian's assistant. Your task is to verify if a given meal plan strictly adheres to a specific rule.
+      Analyze the meal plan provided below and then evaluate the rule.
+
+      **Meal Plan (JSON format):**
+      \`\`\`json
+      ${JSON.stringify(mealPlan, null, 2)}
+      \`\`\`
+
+      **Rule to Verify:**
+      "${item.label}"
+
+      **Instructions:**
+      - If the meal plan fully complies with the rule, respond with only the word "YES".
+      - If the meal plan does not comply with the rule, respond with "NO" followed by a hyphen and a brief, single-line explanation of the violation.
+      - Example of a failed response: "NO - The breakfast on Day 3 contains gluten."
+
+      Your response must start with either "YES" or "NO -". Do not add any other text.
+    `;
+
+    try {
+      const result = await model.generateContent(prompt);
+      const response = await result.response;
+      const text = response.text().trim();
+
+      if (text.startsWith("YES")) {
+        return {
+          ...item,
+          done: true,
+          error: null,
+        };
+      } else if (text.startsWith("NO -")) {
+        return {
+          ...item,
+          done: false,
+          error: text.substring(4).trim(), // Extract the reason after "NO - "
+        };
+      } else {
+        // Handle cases where the AI response is not in the expected format
+        return {
+          ...item,
+          done: false,
+          error: "AI verification returned an unexpected format.",
+        };
+      }
+    } catch (error) {
+      console.error(`AI verification failed for rule: "${item.label}"`, error);
+      return {
+        ...item,
+        done: false,
+        error: "An error occurred during AI verification.",
+      };
+    }
+  });
+
+  // Wait for all the verification checks to complete
+  const updatedChecklist = await Promise.all(verificationPromises);
+
+  return updatedChecklist;
+};

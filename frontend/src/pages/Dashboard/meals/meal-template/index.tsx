@@ -1,3 +1,4 @@
+import { MealTemplateCard } from "@/components/meals/components/MealTemplateCard";
 import { SearchForm } from "@/components/search-form";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -20,12 +21,12 @@ const MealTemplate = () => {
   const [sortByName, setSortByName] = useState<boolean>(true);
 
   return (
-    <div className="p-4  h-full w-full rounded-md flex flex-col gap-4">
-      <div className="flex w-full h-fit py-4 items-center justify-between">
+    <div className="p-4  h-full w-full rounded-md flex flex-col gap-2">
+      <div className="flex w-full h-fit pt-4 pb-1 items-center justify-between">
         <h1 className="text-lg font-bold">Meal Template</h1>
         <Button variant="outline">New Template</Button>
       </div>
-      <div className="flex w-full justify-end items-center h-fit pt-2">
+      <div className="flex w-full justify-end items-center h-fit">
         <SearchForm placeHolder="Search the templates" />
         <FilterMenu
           category={category}
@@ -34,15 +35,21 @@ const MealTemplate = () => {
           onChangeSortByName={setSortByName}
         />
       </div>
-      <div className="flex flex-wrap gap-4 justify-center items-center overflow w-full overflow-y-auto pb-4">
+      <div className="flex flex-wrap gap-4 justify-center items-center overflow w-full overflow-y-auto pb-4 mt-4">
         {templateList.length > 0 &&
           templateList.map((item) => (
-            <div
-              className="flex h-96 w-96 justify-center items-center bg-accent text-accent-foreground rounded-md px-4"
+            <MealTemplateCard
+              template={{
+                id: item.id,
+                name: item.name,
+                category: item.category,
+                duration: item.duration.type,
+                createdBy: "Sikita",
+                description: item.remarks,
+                createdAt: `${new Date()}`,
+              }}
               key={item.id}
-            >
-              {item.name}
-            </div>
+            />
           ))}
       </div>
     </div>
